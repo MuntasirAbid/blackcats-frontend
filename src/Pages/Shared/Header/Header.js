@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '../../../Contexts/AuthProvider';
 import { FaUserCircle } from 'react-icons/fa';
+import { getCart } from '../../../utilities/cart';
 import { BsCart4 } from "react-icons/bs";
 import { FiUser } from "react-icons/fi";
 import logo from '../../../assets/blackCat.jpeg'
@@ -13,15 +14,20 @@ const Header = () => {
   const location = useLocation();
 
 
-  // console.log(user)
   const handleLogOut = () => {
     logOut()
-      .then(() => { })
-      .catch(er => console.error(er))
   }
 
   const [navbar, setNavbar] = useState(false);
   const [cartItemCount, setCartItemCount] = useState(0);
+
+  // Keep the cart badge in step when items are added or removed on any page.
+  useEffect(() => {
+    const refresh = () => setCartItemCount(getCart().length);
+    refresh();
+    window.addEventListener('cart-updated', refresh);
+    return () => window.removeEventListener('cart-updated', refresh);
+  }, [])
 
   useEffect(() => {
     setNavbar(false);
@@ -71,7 +77,7 @@ const Header = () => {
             <div className='flex '>
               <Link to="/">
                 <div className='flex items-center'>
-                  <img id="logo" src={logo} className="w-12 rounded-full " alt="" />
+                  <img id="logo" src={logo} className="w-12 rounded-full " alt="Black Cats logo" />
                   <h2 className='text-2xl ml-2 font-bold font-serif text-white  hover:text-green-500'>BLACK CATS</h2>
                 </div>
               </Link>
@@ -142,19 +148,15 @@ const Header = () => {
                   </div>
 
                   <div className='mb-4'>
-                    {cartItemCount.length > 0 ? (
-                      <span className="bg-green-900 rounded-full text-white text-xs px-2 py-1 ml-1">
-                        {cartItemCount.length}
-                      </span>
-                    ) : <span className="bg-green-900 rounded-full text-white text-xs px-2 py-1 ml-1">
-                      0
-                    </span>}
+                    <span className="bg-green-900 rounded-full text-white text-xs px-2 py-1 ml-1">
+                      {cartItemCount}
+                    </span>
                     <div> Cart</div>
 
                   </div>
                 </li></Link>
 
-              {user?.uid ?
+              {user ?
 
                 <>
                   <li className='text-white font-semibold text-lg hover:text-green-500 flex '>
@@ -164,7 +166,7 @@ const Header = () => {
                         <FiUser className='h-8 w-8 ' />
                       </div>
                       <div className=''>
-                        <p className='text-sm'>Hi <span className='text-lg'>{user.displayName}</span> </p>
+                        <p className='text-sm'>Hi <span className='text-lg'>{user.name}</span> </p>
 
                         <Link onClick={handleLogOut}>
                           <span className='rounded-lg p-1 text-xs text-center text-white bg-gradient-to-r from-green-500 via-green-600 to-green-500 hover:from-green-600 hover:via-green-700 hover:to-green-600  hover:text-white'>Log out</span></Link>
@@ -180,9 +182,9 @@ const Header = () => {
                   </li>
                   <li className="text-white font-semibold text-lg hover:text-green-500">
                     <Link >
-                      <div className="tooltip tooltip-bottom" data-tip={user?.displayName ? user?.displayName : "User"}>
-                        {user?.photoURL ?
-                          <button ><img className='rounded-full w-10' src={user?.photoURL} alt="" /></button> : <FaUserCircle className='text-3xl'></FaUserCircle>}
+                      <div className="tooltip tooltip-bottom" data-tip={user.name}>
+                        {user.photo ?
+                          <button ><img className='rounded-full w-10' src={user.photo} alt={user.name} /></button> : <FaUserCircle className='text-3xl'></FaUserCircle>}
                       </div>
                     </Link>
                   </li>

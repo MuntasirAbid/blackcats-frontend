@@ -23,7 +23,7 @@ import ContactUs from "../Pages/HomePage/ContactUs/ContactUs";
 import ProductDetails from "../Pages/Books/ProductDetails";
 import Cart from "../Pages/Books/Cart/Cart";
 import AdvertiseItems from "../Pages/HomePage/AdvertiseItems/AdvertiseItems";
-import PaymentCartItems from "../Pages/Dashboard/Buyer/Payment/PaymentCartItems";
+import { api } from "../api/client";
 
 export const router = createBrowserRouter([
     {
@@ -56,10 +56,6 @@ export const router = createBrowserRouter([
                 element: <Cart></Cart>
             },
             {
-                path: "/cartItemsPayments",
-                element: <PaymentCartItems></PaymentCartItems>
-            },
-            {
                 path: "/advertiseItems",
                 element: <AdvertiseItems></AdvertiseItems>
 
@@ -70,12 +66,12 @@ export const router = createBrowserRouter([
             {
                 path: "/categories/:name",
                 element: <Books></Books>,
-                loader: ({ params }) => fetch(`https://buy-sell-store-backend.vercel.app/categories/${params.name}`)
+                loader: async ({ params }) => (await api('/products', { params: { category: params.name, size: 50 } })).data
             },
             {
                 path: "/product/:productId",
                 element: <ProductDetails></ProductDetails>,
-                loader: ({ params }) => fetch(`https://buy-sell-store-backend.vercel.app/product/${params.productId}`)
+                loader: async ({ params }) => (await api(`/products/${params.productId}`)).data
             },
         ],
 
@@ -120,8 +116,7 @@ export const router = createBrowserRouter([
             },
             {
                 path: "/dashboard/payment/:id",
-                element: <PrivateRoute><Payment></Payment></PrivateRoute>,
-                loader: ({ params }) => fetch(`https://buy-sell-store-backend.vercel.app/payment/${params.id}`)
+                element: <PrivateRoute><Payment></Payment></PrivateRoute>
             },
         ]
     }

@@ -1,80 +1,26 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../Contexts/AuthProvider';
-import useToken from '../../Hooks/useToken';
-import { toast } from 'react-hot-toast';
-import { getAuth, sendPasswordResetEmail } from 'firebase/auth';
-import app from '../../firebase.config';
 import loginImg from "../../../src/assets/MicrosoftTeams-image.png"
 import PrimaryButton from '../../Components/button/ButtonPrimary';
 import SmallSpinner from '../../Components/Loading/SmallLoading';
 
-
-
-const auth = getAuth(app)
-
 const Login = () => {
-    const { logIn, googleLogin, loading, setLoading } = useContext(AuthContext)
-    const [userEmail, setUserEmail] = useState('')
-    const [loginEmail, setLoginEmail] = useState('')
-
-    const [error, setError] = useState()
-    const [token] = useToken(loginEmail)
+    const { logIn, loading } = useContext(AuthContext)
+    const [error, setError] = useState('')
     const navigate = useNavigate()
     const location = useLocation()
 
     const from = location.state?.from?.pathname || '/'
 
-    useEffect(() => {
-        if (token) {
-            navigate(from, { replace: true });
-        }
-    }, [token]);
+    const handleSubmit = (event) => {
+        event.preventDefault()
+        const form = event.target;
+        setError('')
 
-    const handleSubmit = (data) => {
-
-        data.preventDefault()
-        const form = data.target;
-        const email = form.email.value;
-        const password = form.password.value;
-
-        logIn(email, password)
-            .then(result => {
-                const user = result.user;
-                console.log(user);
-                setLoginEmail(email);
-
-            })
-            .catch(error => {
-                console.log(error.message)
-                setError(error.message);
-                setLoading(false)
-
-            })
-
-    }
-
-    const handleEmailBlur = event => {
-        const email = event.target.value;
-        setUserEmail(email)
-        console.log(email);
-    }
-
-    const handleReset = () => {
-
-        if (!userEmail) {
-            toast.error('Please enter your email first!')
-            return;
-        }
-
-        sendPasswordResetEmail(auth, userEmail)
-            .then(() => {
-                toast.success("Please check your email for password reset link")
-            })
-            .catch(er => {
-                console.log(er);
-                setError(er)
-            })
+        logIn(form.email.value, form.password.value)
+            .then(() => navigate(from, { replace: true }))
+            .catch(error => setError(error.message))
     }
 
     return (
@@ -87,22 +33,16 @@ const Login = () => {
                     <div className="mb-6">
                         <label htmlFor="email" className="block mb-2  font-medium text-green-400">Your E-mail</label>
                         <input
-                            onBlur={handleEmailBlur}
-                            type="email" name="email" className="input border-2 placeholder-gray-200 bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="E-mail" required="Email is required"
+                            id="email"
+                            type="email" name="email" className="input border-2 placeholder-gray-200 bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="E-mail" required
                         />
                     </div>
 
                     <div className="mb-2">
                         <label htmlFor="password" className="block mb-2  font-medium text-green-400">Your password</label>
-                        <input type="password" name="password" className="input border-2 placeholder-gray-200 bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="Password" required="" />
+                        <input id="password" type="password" name="password" className="input border-2 placeholder-gray-200 bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="Password" required />
                     </div>
-                    <p className='text-xl text-red-500 py-3'>{error}</p>
-                    <div className='pb-2'>
-                        <Link onClick={handleReset} className='text-xs hover:underline text-gray-400'>
-                            Forgot Password?
-                        </Link>
-                    </div>
-
+                    <p role='alert' className='text-xl text-red-500 py-3'>{error}</p>
                     <div>
                         <PrimaryButton
                             type='submit'
@@ -132,7 +72,7 @@ const Login = () => {
             </div>
 
             <div className=' hidden  lg:flex  items-center justify-center  '>
-                <img className='rounded w-[720px] h-[405px]' src={loginImg} alt="" />
+                <img className='rounded w-[720px] h-[405px]' src={loginImg} alt="Two people shopping together" />
             </div>
 
 

@@ -2,22 +2,18 @@ import React, { useContext } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import BigLoading from '../Components/Loading/BigLoading';
 import { AuthContext } from '../Contexts/AuthProvider';
-import useAdmin from '../Hooks/useAdmin';
 
-
+// The server checks the role again on every request; this only decides what to show.
 const AdminRoute = ({ children }) => {
     const { user, loading } = useContext(AuthContext);
-    const [isAdmin, isAdminLoading] = useAdmin(user?.email);
     const location = useLocation();
 
-    if (loading || isAdminLoading) {
+    if (loading) {
         return <BigLoading></BigLoading>
     }
-
-    if (user && isAdmin) {
+    if (user?.role === 'Admin') {
         return children;
     }
-
     return <Navigate to="/login" state={{ from: location }} replace></Navigate>;
 };
 

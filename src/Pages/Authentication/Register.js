@@ -1,106 +1,48 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../Contexts/AuthProvider';
-import { FcGoogle } from "react-icons/fc";
 import toast from 'react-hot-toast';
 import SmallSpinner from '../../Components/Loading/SmallLoading';
 import PrimaryButton from '../../Components/button/ButtonPrimary';
 import registerImage from "../../assets/BackgroundCat.avif"
+import { uploadImage } from '../../api/images';
 
 const Register = () => {
-    const { createUser, updateUser, loading, setLoading, googleLogin } = useContext(AuthContext)
-    const [saveAs, setSaveAs] = useState('Buyer')
+    const { createUser, loading, setLoading } = useContext(AuthContext)
 
     const navigate = useNavigate();
     const location = useLocation();
     const from = location.state?.from?.pathname || '/';
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
 
         const form = e.target;
-        const name = form.name.value;
-        const email = form.email.value;
-        const photof = form.photo.files[0];
-        const password = form.password.value;
-        const role = form.role.value;
+        const photoFile = form.elements.photo.files[0];
+        setLoading(true)
 
-        const formData = new FormData()
-        formData.append('image', photof)
+        // The photo is optional, so a failed upload does not stop the sign up.
+        let photo = '';
+        if (photoFile) {
+            try {
+                photo = await uploadImage(photoFile)
+            } catch (error) {
+                toast.error(`${error.message}. You can add a photo later.`)
+            }
+        }
 
-        const url = `https://api.imgbb.com/1/upload?key=${process.env.REACT_APP_IMG}`
-
-        fetch(url, {
-            method: "POST",
-            body: formData
+        createUser({
+            name: form.elements.name.value,
+            email: form.elements.email.value,
+            password: form.elements.password.value,
+            role: form.elements.role.value,
+            photo,
         })
-            .then(res => res.json())
-            .then(data => {
-                const photo = data.data.display_url;
-
-                // create user
-
-                createUser(email, password)
-                    .then(res => {
-                        const user = res.user;
-                        // setAuthToken(user)
-                        console.log(user)
-                        setSaveAs('Buyer')
-                        // update user
-                        const profile = {
-                            displayName: name,
-                            photoURL: photo
-                        }
-                        updateUser(profile)
-                            .then(() => {
-                                toast.success('Welcome to Black Cats! Enjoy shopping')
-                                saveUser(name, email, photo, role)
-
-                                setLoading(false)
-                                navigate(from, { replace: true })
-                            })
-                            .catch(er => console.error(er))
-                    })
-                    .catch(er => {
-                        toast.error(er.message)
-                        console.log(er)
-                        setLoading(false)
-                    })
-
-            })
-            .catch(er => console.error(er))
-    }
-
-    // google login
-
-    const handleGoogleUser = () => {
-        googleLogin()
-            .then(res => {
-                const user = res.user;
-                // saveUser
-                saveUser(user.displayName, user.email, user.photoURL, saveAs)
-                setLoading(false)
+            .then(() => {
+                toast.success('Welcome to Black Cats! Enjoy shopping')
                 navigate(from, { replace: true })
             })
-            .catch(er => console.error(er))
-    }
-
-
-    const saveUser = (name, email, photo, role) => {
-        const user = { name, email, photo, role }
-        fetch("https://buy-sell-store-backend.vercel.app/users", {
-            method: "POST",
-            headers: {
-                "content-type": "application/json",
-
-            },
-            body: JSON.stringify(user)
-        })
-            .then(res => res.json())
-            .then(data => {
-                console.log(data)
-                localStorage.setItem('bookToken', data.token)
-            })
+            .catch(error => toast.error(error.message))
     }
 
     return (
@@ -112,29 +54,30 @@ const Register = () => {
 
                     <div className="mb-1">
                         <label htmlFor="name" className="block mb-1 text-green-400 font-semibold">Your Full Name</label>
-                        <input type="text" name="name" className="input input-sm border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="Name" required />
+                        <input id="name" type="text" name="name" className="input input-sm border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="Name" required />
                     </div>
                     <div className="mb-1">
                         <label htmlFor="email" className="block mb-2  font-medium text-green-400">Your E-mail</label>
-                        <input type="email" name="email" className="input input-sm border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="E-mail" required />
+                        <input id="email" type="email" name="email" className="input input-sm border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="E-mail" required />
                     </div>
                     <div className="mb-1">
-                        <label htmlFor="photo" className="block mb-2  font-semibold text-green-400">Your PhotoURL</label>
-                        <input name="photo" type="file" class="block w-full text-xs text-slate-500" required />
+                        <label htmlFor="photo" className="block mb-2  font-semibold text-green-400">Your photo (optional)</label>
+                        <input id="photo" name="photo" type="file" accept="image/*" className="block w-full text-xs text-slate-500" />
                     </div>
                     <div className="mb-1">
                         <label htmlFor="password" className="block mb-1  font-medium text-green-400">Your password</label>
-                        <input type="password" name="password" className="input input-sm border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="Password" required />
+                        <input id="password" type="password" name="password" minLength={8} className="input input-sm border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500 w-full text-sm" placeholder="Password" required />
                     </div>
 
-                    <select name='role' className="select select-sm  w-full max-w-xs py-1 text-white text-sm bg-stone-500">
-                        <option onClick={(e) => setSaveAs(e.value)}>Buyer</option>
-                        <option onClick={(e) => { setSaveAs(e.value) }}>Seller</option>
+                    <label htmlFor="role" className="sr-only">Account type</label>
+                    <select id="role" name='role' className="select select-sm  w-full max-w-xs py-1 text-white text-sm bg-stone-500">
+                        <option>Buyer</option>
+                        <option>Seller</option>
                     </select>
 
                     <div className='flex gap-3 my-5'>
-                        <input type="radio" name="radio-1" className="radio" />
-                        <p>Accept rules</p>
+                        <input id="rules" type="checkbox" name="rules" className="checkbox" required />
+                        <label htmlFor="rules">Accept rules</label>
                     </div>
 
                     <div>
@@ -146,19 +89,12 @@ const Register = () => {
                         </PrimaryButton>
                     </div>
 
-                    <div className="divider">Or</div>
-                    <div className='flex items-center flex-col
-                    '>
-                        <button onClick={handleGoogleUser} type="submit" className="text-white flex justify-center m-2 font-medium rounded-lg  px-5 lg:w-96 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-800">Continue With Google < FcGoogle className='w-5 h-5 ml-2 mt-1'></FcGoogle> </button>
-
-
-                    </div>
                     <p className='text-center my-2'><span>Already Have An Account ?</span> <Link className='text-orange-500 hover:underline' to="/login">Log In</Link></p>
                 </form>
             </div>
 
             <div className='hidden lg:flex items-center justify-center mt-16 '>
-                <img className='rounded w-[720px] h-[450px]' src={registerImage} alt="" />
+                <img className='rounded w-[720px] h-[450px]' src={registerImage} alt="A black cat" />
             </div>
 
         </div>

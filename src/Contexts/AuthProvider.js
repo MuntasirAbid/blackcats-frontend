@@ -1,50 +1,62 @@
 import React, { createContext, useEffect, useState } from 'react';
-import app from '../firebase.config';
-import { createUserWithEmailAndPassword, signInWithPopup, getAuth, signOut, updateProfile, signInWithEmailAndPassword, onAuthStateChanged, GoogleAuthProvider, sendPasswordResetEmail } from "firebase/auth"
+import { useQueryClient } from '@tanstack/react-query';
+import { api, getToken, setToken } from '../api/client';
 
 export const AuthContext = createContext();
-const auth = getAuth(app)
+
 const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState()
-    const [loading, setLoading] = useState(true)
-    const googleProvider = new GoogleAuthProvider()
+    const queryClient = useQueryClient();
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    const createUser = (email, password) => {
-        setLoading(true)
-        return createUserWithEmailAndPassword(auth, email, password)
-    }
-    const googleLogin = () => {
-        setLoading(true)
-        return signInWithPopup(auth, googleProvider)
-    }
-    const logIn = (email, password) => {
-        setLoading(true)
-        return signInWithEmailAndPassword(auth, email, password)
-    }
-    const logOut = () => {
-        setLoading(true)
-        localStorage.removeItem('bookToken')
-        return signOut(auth)
-    }
-
-    const updateUser = (profile) => {
-        return updateProfile(auth.currentUser, profile)
-    }
-
-    // const resetPassword = email => {
-    //     setLoading(true)
-    //     return sendPasswordResetEmail(auth, email)
-    // }
-
+    // Restore the session after a page reload.
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, currentUser => {
-            setUser(currentUser)
-            setLoading(false)
-        })
-        return () => unsubscribe();
-    }, [])
+        if (!getToken()) {
+            setLoading(false);
+            return;
+        }
+        api('/auth/me')
+            .then(({ data }) => setUser(data))
+            .catch(() => setToken(null))
+            .finally(() => setLoading(false));
+    }, []);
 
-    const authInfo = { user, createUser, loading, logIn, logOut, setLoading, updateUser, googleLogin }
+    const startSession = ({ token, data }) => {
+        // Cached lists belong to the previous account.
+        queryClient.clear();
+        setToken(token);
+        setUser(data);
+        setLoading(false);
+        return data;
+    };
+
+    const createUser = (profile) => {
+        setLoading(true);
+        return api('/auth/register', { method: 'POST', body: profile })
+            .then(startSession)
+            .catch((error) => {
+                setLoading(false);
+                throw error;
+            });
+    };
+
+    const logIn = (email, password) => {
+        setLoading(true);
+        return api('/auth/login', { method: 'POST', body: { email, password } })
+            .then(startSession)
+            .catch((error) => {
+                setLoading(false);
+                throw error;
+            });
+    };
+
+    const logOut = () => {
+        queryClient.clear();
+        setToken(null);
+        setUser(null);
+    };
+
+    const authInfo = { user, loading, createUser, logIn, logOut, setLoading };
 
     return (
         <AuthContext.Provider value={authInfo}>
