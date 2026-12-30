@@ -1,93 +1,57 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { api } from '../../../../api/client';
 import BigLoading from '../../../../Components/Loading/BigLoading';
-import NoElements from '../../NoElements/NoElements';
+import { EmptyState, ItemCell, PageHead, TableButton } from '../../../../Components/Dashboard';
 
 const ReportAdmin = () => {
-    const { data: reportedItems = [], refetch, isLoading } = useQuery({
+    const { data: items = [], refetch, isLoading, error } = useQuery({
         queryKey: ['reportedItems'],
         queryFn: () => api('/products/reported').then(res => res.data)
     })
 
-    const handleDelete = (id) => {
-        api(`/products/${id}`, { method: "DELETE" })
+    const handleDelete = (item) => {
+        if (!window.confirm(`Delete the listing “${item.name}”? This can’t be undone.`)) return;
+        api(`/products/${item._id}`, { method: "DELETE" })
             .then(() => {
-                toast.success("Delete Successfully !")
+                toast.success("Listing deleted")
                 refetch()
             })
             .catch(error => toast.error(error.message))
     }
 
-    if (isLoading) {
-        return <BigLoading></BigLoading>
-    }
-    if (reportedItems.length < 1) {
-        return <NoElements item="Reported Items"></NoElements>
-    }
+    if (isLoading) return <BigLoading></BigLoading>
+
     return (
-        <div>
-
-
-            <div className="overflow-x-auto w-full">
-                <table className="table w-full">
-
-                    <thead>
-                        <tr>
-                            <th>
-
-                            </th>
-                            <th>Name</th>
-                            <th>Price</th>
-                            <th>Status</th>
-                            <th>Seller Email</th>
-
-                            <th>Delete</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-
-                        {
-                            reportedItems.map((reportedItem, i) => <tr key={reportedItem._id}>
-                                <th>
-                                    {i + 1}
-                                </th>
-                                <td>
-                                    <div className="flex items-center space-x-3">
-                                        <div className="avatar">
-                                            <div className="mask mask-squircle w-12 h-12">
-                                                <img src={reportedItem.img} alt={reportedItem.name} />
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <div className="font-bold">{reportedItem.name}</div>
-                                            <div className="text-sm opacity-50">By {reportedItem.sellerName}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    {reportedItem.resalePrice}
-                                    <br />
-                                    <span className="badge badge-ghost badge-sm">Original Price {reportedItem.originalPrice}</span>
-                                </td>
-                                <td>{reportedItem.status}</td>
-                                <td>{reportedItem.sellerEmail}</td>
-
-                                <th>
-                                    <button className="btn btn-accent " onClick={() => handleDelete(reportedItem._id)}>Delete</button>
-                                </th>
-                            </tr>)
-                        }
-
-
-                    </tbody>
-
-
-
-                </table>
-            </div>
-        </div>
+        <>
+            <PageHead title="Reported items" subtitle={items.length === 0 ? 'Nothing needs a decision' : items.length === 1 ? '1 listing needs a decision' : `${items.length} listings need a decision`} />
+            {error && <p role="alert" className="text-[#B3261E]">{error.message}</p>}
+            {items.length === 0 ? (
+                <EmptyState title="No reported listings" text="Listings that buyers report will show up here." />
+            ) : (
+                <div className="overflow-x-auto">
+                    <table className="t min-w-[600px]">
+                        <thead>
+                            <tr>
+                                <th scope="col">Listing</th>
+                                <th scope="col">Seller</th>
+                                <th scope="col"><span className="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {items.map((item) => (
+                                <tr key={item._id}>
+                                    <th scope="row"><ItemCell img={item.img} name={item.name} /></th>
+                                    <td data-l="Seller">{item.sellerName}</td>
+                                    <td data-l=""><TableButton tone="danger" aria-label={`Delete ${item.name}`} onClick={() => handleDelete(item)}>Delete</TableButton></td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </>
     );
 };
 

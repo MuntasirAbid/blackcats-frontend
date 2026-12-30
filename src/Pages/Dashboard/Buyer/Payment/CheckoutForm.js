@@ -62,39 +62,36 @@ const CheckoutForm = ({ booking }) => {
     }
 
     return (
-        <div className='mr-10'>
+        <div>
             <form onSubmit={handleSubmit}>
-
-
-                <CardElement className='shadow-xl p-10 rounded-md'
-
-
+                <CardElement
+                    className='rounded-lg border border-edge bg-white p-4'
                     options={{
                         style: {
                             base: {
                                 fontSize: '16px',
-                                color: '#424770',
+                                color: '#0E2019',
                                 '::placeholder': {
-                                    color: '#aab7c4',
+                                    color: '#7D9187',
                                 },
                             },
                             invalid: {
-                                color: '#9e2146',
+                                color: '#B3261E',
                             },
                         },
                     }}
                 />
-                <button type="submit" className='btn my-7'
+                <button type="submit" className='btn btn-primary mt-5 w-full'
                     disabled={!stripe || !clientSecret || processing}>
-                    Pay
+                    {processing ? 'Paying…' : 'Pay now'}
                 </button>
             </form>
 
-            <p className="text-red-500 font-semibold">{cardError}</p>
+            <p role="alert" className="mb-0 mt-3 font-medium text-[#B3261E]">{cardError}</p>
             {
-                success && <div>
-                    <p className='text-green-500'>{success}</p>
-                    <p>Your transactionId: <span className='font-bold'>{transactionId}</span></p>
+                success && <div className="mt-3">
+                    <p className='m-0 font-medium text-brand-dark'>{success}</p>
+                    <p className="m-0 mt-1 text-[15px] text-muted">Your transaction id: <span className='font-semibold text-ink'>{transactionId}</span></p>
                 </div>
             }
         </div>

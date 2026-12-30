@@ -1,113 +1,80 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import BigLoading from '../../../../Components/Loading/BigLoading';
 import { api } from '../../../../api/client';
-import NoElements from '../../NoElements/NoElements';
+import BigLoading from '../../../../Components/Loading/BigLoading';
+import { EmptyState, ItemCell, PageHead, Stats, TableButton, money } from '../../../../Components/Dashboard';
 
 const MyProducts = () => {
-    const { data: myProducts = [], refetch, isLoading } = useQuery({
+    const { data: products = [], refetch, isLoading, error } = useQuery({
         queryKey: ['myProducts'],
         queryFn: () => api('/products/mine').then(res => res.data)
     })
 
-    // delete
-    const handleDelete = (id) => {
-        api(`/products/${id}`, { method: "DELETE" })
+    const handleDelete = (product) => {
+        if (!window.confirm(`Delete “${product.name}”? This can’t be undone.`)) return;
+        api(`/products/${product._id}`, { method: "DELETE" })
             .then(() => {
                 toast.success("Product deleted")
                 refetch()
             })
             .catch(error => toast.error(error.message))
     }
-    // advertise
+
     const handleAdvertise = (id) => {
         api(`/products/${id}/advertise`, { method: "PATCH" })
             .then(() => {
                 refetch()
-                toast.success("Advertise Successfully !")
+                toast.success("Now advertised on the home page")
             })
             .catch(error => toast.error(error.message))
     }
 
+    if (isLoading) return <BigLoading></BigLoading>
 
-    if (isLoading) {
-        return <BigLoading></BigLoading>
-    }
-    if (myProducts.length < 1) {
-        return <NoElements item="Products"></NoElements>
-    }
+    const inStock = products.reduce((total, product) => total + product.quantity, 0);
+    const advertised = products.filter((product) => product.advertised).length;
+
     return (
-        <div>
-
-
-            <div className="overflow-x-auto w-full">
-                <table className="table w-full">
-
-                    <thead>
-                        <tr>
-                            <th>
-
-                            </th>
-                            <th>Name</th>
-                            <th>Price</th>
-                            <th>Status</th>
-                            <th>Advertise</th>
-                            <th>Delete</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-
-                        {
-                            myProducts.map((myProduct, i) => <tr key={myProduct._id}>
-                                <th>
-                                    {i + 1}
-                                </th>
-                                <td>
-                                    <div className="flex items-center space-x-3">
-                                        <div className="avatar">
-                                            <div className="mask mask-squircle w-12 h-12">
-                                                <img src={myProduct.img} alt={myProduct.name} />
-                                            </div>
-                                        </div>
-                                        <div>
-
-                                            <div className="font-bold">{myProduct.name.slice(0, 55)}</div>
-                                            <div className="text-sm opacity-50">{myProduct.category}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    {myProduct.resalePrice}
-                                    <br />
-                                    <span className="badge badge-ghost badge-sm">Original Price {myProduct.originalPrice}</span>
-                                </td>
-                                <td>{myProduct.quantity}
-                                    <br />
-                                    <span className='badge badge-sm'>{myProduct.status}</span>
-                                </td>
-                                <th>
-                                    {
-                                        myProduct.advertised &&
-                                        <button className="btn btn-accent ">Done</button>
-                                    }
-                                    {
-                                        !myProduct.advertised &&
-                                        <button className="btn btn-accent " onClick={() => handleAdvertise(myProduct._id)}>Advertise</button>
-                                    }
-                                </th>
-                                <th>
-                                    <button className="btn btn-accent " onClick={() => handleDelete(myProduct._id)}>Delete</button>
-                                </th>
-                            </tr>)
-                        }
-
-
-                    </tbody>
-
-                </table>
-            </div>
-        </div>
+        <>
+            <PageHead title="My products" subtitle="Everything you have for sale" action={{ to: '/dashboard/addproduct', label: 'Add a product' }} />
+            {error && <p role="alert" className="text-[#B3261E]">{error.message}</p>}
+            {products.length === 0 ? (
+                <EmptyState title="You have nothing listed yet" text="List your first item and buyers will see it straight away." action={{ to: '/dashboard/addproduct', label: 'Add a product' }} />
+            ) : (
+                <>
+                    <Stats items={[['Listings', products.length], ['Items in stock', inStock], ['Advertised', advertised]]} />
+                    <div className="overflow-x-auto">
+                        <table className="t min-w-[760px]">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Product</th>
+                                    <th scope="col">Price</th>
+                                    <th scope="col">Stock</th>
+                                    <th scope="col">Advertising</th>
+                                    <th scope="col"><span className="sr-only">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {products.map((product) => (
+                                    <tr key={product._id}>
+                                        <th scope="row"><ItemCell img={product.img} name={product.name} sub={product.category} /></th>
+                                        <td data-l="Price"><span className="text-[17px] font-semibold">{money(product.resalePrice)}</span> <s className="text-muted">{money(product.originalPrice)}</s></td>
+                                        <td data-l="Stock">{product.status === 'Sold' ? 'Sold out' : `${product.quantity} available`}</td>
+                                        <td data-l="Advertising">
+                                            {product.advertised ? 'Advertised' : (
+                                                <TableButton tone="outline" onClick={() => handleAdvertise(product._id)}>Advertise</TableButton>
+                                            )}
+                                        </td>
+                                        <td data-l=""><TableButton tone="danger" aria-label={`Delete ${product.name}`} onClick={() => handleDelete(product)}>Delete</TableButton></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </>
+            )}
+        </>
     );
 };
 

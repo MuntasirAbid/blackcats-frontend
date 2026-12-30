@@ -1,29 +1,16 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-import Sidebar from '../Pages/Dashboard/Sidebar/Sidebar';
+import DashNav from '../Pages/Dashboard/Sidebar/Sidebar';
 
-const DashboardLayout = () => {
-    return (
-        <div>
-
-            <div className="drawer drawer-mobile">
-                <input id="dashboard-drawer" type="checkbox" className="drawer-toggle" />
-                <div className="drawer-content">
-                    <Outlet></Outlet>
-
-                </div>
-                <div className="drawer-side shadow-xl">
-                    <label htmlFor="dashboard-drawer" className="drawer-overlay"></label>
-                    <div className="menu p-4 w-80 text-base-content">
-                        <Sidebar></Sidebar>
-
-
-                    </div>
-
-                </div>
-            </div>
+const DashboardLayout = () => (
+    <div className="sh flex min-h-screen flex-wrap bg-white">
+        <div className="sd box-border flex-[1_1_264px] border-r border-line bg-white">
+            <DashNav></DashNav>
         </div>
-    );
-};
+        <main className="box-border min-w-0 flex-[999_1_560px] px-[clamp(20px,4vw,56px)] pb-[72px] pt-12">
+            <Outlet></Outlet>
+        </main>
+    </div>
+);
 
 export default DashboardLayout;

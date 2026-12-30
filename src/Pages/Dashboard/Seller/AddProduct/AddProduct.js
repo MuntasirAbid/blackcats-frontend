@@ -1,11 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../../../api/client';
 import { uploadImage } from '../../../../api/images';
-import PrimaryButton from '../../../../Components/button/ButtonPrimary';
-import SmallSpinner from '../../../../Components/Loading/SmallLoading';
+import { ImageIcon } from '../../../../Components/Icons';
+import { PageHead } from '../../../../Components/Dashboard';
+
+const section = 'box-border flex flex-col gap-5 rounded-[14px] border border-line bg-white p-[26px]';
+const group = 'flex min-w-0 flex-col gap-1.5';
 
 const AddProduct = () => {
     const navigate = useNavigate()
@@ -13,83 +16,47 @@ const AddProduct = () => {
         queryKey: ['categories'],
         queryFn: () => api('/categories').then(res => res.data)
     })
-    const [quantity, setQuantity] = useState('');
-    const [yearOfPurchase, setYearOfPurchase] = useState('');
-    const [quantityError, setQuantityError] = useState('');
-    const [yearOfPurchaseError, setYearOfPurchaseError] = useState('');
-    const [yearOfUse, setYearOfUse] = useState('');
-    const [yearOfUseError, setYearOfUseError] = useState('');
-    const [formValid, setFormValid] = useState(true);
     const [loading, setLoading] = useState(false)
+    const [preview, setPreview] = useState('')
 
-
-    const handleQuantityChange = (event) => {
-        const inputValue = event.target.value;
-        setQuantity(inputValue);
-
-        // Check if the input is a negative number
-        if (inputValue <= 0) {
-            setQuantityError('Quantity cannot be less then 1');
-            setFormValid(false)
-        } else {
-            setQuantityError('');
-            setFormValid(true)
-        }
-    };
-
-    const handleYearOfPurchaseChange = (event) => {
-        const inputValue = event.target.value;
-        setYearOfPurchase(inputValue);
-
-        // Check if the input is a negative number
-        if (inputValue <= 0) {
-            setYearOfPurchaseError('Year of purchase should be a positive number');
-            setFormValid(false)
-        } else {
-            setYearOfPurchaseError('');
-            setFormValid(true)
-        }
-    };
-
-    const handleYearOfUseChange = (event) => {
-        const inputValue = event.target.value;
-        setYearOfUse(inputValue);
-
-        // Check if the input is a negative number
-        if (inputValue < 0) {
-            setYearOfUseError('Year of use cannot be a negative number');
-            setFormValid(false)
-        } else {
-            setYearOfUseError('');
-            setFormValid(true)
-        }
+    const handlePhoto = (event) => {
+        const file = event.target.files[0];
+        setPreview(file ? URL.createObjectURL(file) : '');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         const form = e.target;
-        setLoading(true)
+        const { elements } = form;
+        const originalPrice = Number(elements.originalPrice.value);
+        const resalePrice = Number(elements.resalePrice.value);
 
+        if (resalePrice > originalPrice) {
+            toast.error('Your price cannot be higher than the original price');
+            return;
+        }
+
+        setLoading(true)
         try {
-            const img = await uploadImage(form.photo.files[0])
+            const img = await uploadImage(elements.photo.files[0])
             await api('/products', {
                 method: 'POST',
                 body: {
-                    name: form.product.value,
-                    description: form.des.value,
-                    category: form.genre.value,
-                    condition: form.condition.value,
-                    originalPrice: Number(form.originalPrice.value),
-                    resalePrice: Number(form.resalePrice.value),
-                    yearOfPurchase: Number(form.yearOfPurchase.value),
-                    yearOfUse: Number(form.yearOfUse.value),
-                    quantity: Number(form.quantity.value),
-                    sellerPhone: form.phone.value,
-                    location: form.place.value,
+                    name: elements.product.value,
+                    description: elements.des.value,
+                    category: elements.genre.value,
+                    condition: elements.condition.value,
+                    originalPrice,
+                    resalePrice,
+                    yearOfPurchase: Number(elements.yearOfPurchase.value),
+                    yearOfUse: Number(elements.yearOfUse.value),
+                    quantity: Number(elements.quantity.value),
+                    sellerPhone: elements.phone.value,
+                    location: elements.place.value,
                     img,
                 },
             })
-            toast.success("Added Successfully! Please press the Advertise button to show the product in our Collections")
+            toast.success("Listed! Press Advertise in My products to show it on the home page")
             navigate('/dashboard/myproduct')
         } catch (error) {
             toast.error(error.message)
@@ -99,159 +66,104 @@ const AddProduct = () => {
     }
 
     return (
-        <div>
-            <h2 className='text-4xl font-semibold my-10 text-center'>Add A Product</h2>
-            <form onSubmit={handleSubmit} className='md:w-1/2 mx-auto my-10 px-5 md:p-10 rounded-3xl shadow-md'>
-                <div className=''>
-                    <div className="form-control w-full max-w-xs">
-                        <label className="label">
-                            <span className="text-base">Product Name</span>
-                        </label>
-                        <input type="text" name='product' placeholder="Type here" className="input input-bordered w-full " required />
+        <>
+            <PageHead title="Add a product" subtitle="Buyers see this as soon as you list it" />
+            <form onSubmit={handleSubmit} className="flex flex-wrap items-start gap-5">
+                <div className="flex min-w-0 flex-[2_1_460px] flex-col gap-5">
+                    <section className={section}>
+                        <h2 className="text-xl">What are you selling?</h2>
+                        <div className={group}>
+                            <label htmlFor="product" className="font-medium">Product name</label>
+                            <input id="product" name="product" type="text" required className="field" />
+                        </div>
+                        <div className={group}>
+                            <label htmlFor="des" className="font-medium">Description</label>
+                            <textarea id="des" name="des" rows="5" required minLength={10} className="field resize-y !py-3" />
+                            <span className="text-[15px] text-muted">Mention any marks, missing parts or repairs</span>
+                        </div>
+                        <div className="flex flex-wrap gap-5">
+                            <div className={`${group} flex-[1_1_220px]`}>
+                                <label htmlFor="genre" className="font-medium">Category</label>
+                                <select id="genre" name="genre" required className="field">
+                                    {categories.map((category) => <option value={category.name} key={category._id}>{category.name}</option>)}
+                                </select>
+                            </div>
+                            <div className={`${group} flex-[1_1_160px]`}>
+                                <label htmlFor="condition" className="font-medium">Condition</label>
+                                <select id="condition" name="condition" required className="field">
+                                    <option value="New">New</option>
+                                    <option value="Excellent">Used, excellent</option>
+                                    <option value="Good">Used, good</option>
+                                    <option value="Fair">Used, fair</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap gap-5">
+                            <div className={`${group} flex-[1_1_160px]`}>
+                                <label htmlFor="yearOfPurchase" className="font-medium">Year you bought it</label>
+                                <input id="yearOfPurchase" name="yearOfPurchase" type="number" min="1900" max={new Date().getFullYear()} required className="field" />
+                            </div>
+                            <div className={`${group} flex-[1_1_160px]`}>
+                                <label htmlFor="yearOfUse" className="font-medium">Years used</label>
+                                <input id="yearOfUse" name="yearOfUse" type="number" min="0" required className="field" />
+                            </div>
+                        </div>
+                    </section>
 
-                    </div>
+                    <section className={section}>
+                        <h2 className="text-xl">Price and stock</h2>
+                        <div className="flex flex-wrap gap-5">
+                            <div className={`${group} flex-[1_1_150px]`}>
+                                <label htmlFor="originalPrice" className="font-medium">Original price ($)</label>
+                                <input id="originalPrice" name="originalPrice" type="number" min="1" step="any" required className="field" />
+                            </div>
+                            <div className={`${group} flex-[1_1_150px]`}>
+                                <label htmlFor="resalePrice" className="font-medium">Your price ($)</label>
+                                <input id="resalePrice" name="resalePrice" type="number" min="1" step="any" required className="field" />
+                            </div>
+                            <div className={`${group} flex-[1_1_110px]`}>
+                                <label htmlFor="quantity" className="font-medium">Quantity</label>
+                                <input id="quantity" name="quantity" type="number" min="1" required className="field" />
+                            </div>
+                        </div>
+                    </section>
 
-                </div>
-                <div className="flex gap-28">
-                    <div className="form-control w-full max-w-xs ">
-                        <label className="label">
-                            <span className="text-base">Original Price</span>
-                        </label>
-                        <input type="number" name='originalPrice' placeholder="Type here" className="input input-bordered w-full" required />
+                    <section className={section}>
+                        <h2 className="text-xl">How buyers reach you</h2>
+                        <div className="flex flex-wrap gap-5">
+                            <div className={`${group} flex-[1_1_200px]`}>
+                                <label htmlFor="phone" className="font-medium">Phone number</label>
+                                <input id="phone" name="phone" type="tel" required minLength={5} className="field" />
+                            </div>
+                            <div className={`${group} flex-[1_1_200px]`}>
+                                <label htmlFor="place" className="font-medium">Location</label>
+                                <input id="place" name="place" type="text" required placeholder="City, state" className="field" />
+                            </div>
+                        </div>
+                    </section>
 
-                    </div>
-                    <div className="form-control w-full max-w-xs ">
-                        <label className="label">
-                            <span className="text-base">Resale Price</span>
-                        </label>
-                        <input type="number" name='resalePrice' placeholder="Type here" className="input input-bordered w-full" required />
-
-                    </div>
-                </div>
-
-                <div className="form-control w-full ">
-                    <label className="label">
-                        <span className="text-base">Description</span>
-                    </label>
-                    <textarea className="textarea textarea-bordered" name='des' required placeholder="Description"></textarea>
-
-                </div>
-                <div className="form-control w-full ">
-                    <label className="label">
-                        <span className="text-base">Product's Photo</span>
-                    </label>
-                    <input type="file" name="photo" className="file-input file-input-bordered w-full max-w-xs" required />
-                </div>
-
-                <div className='flex gap-28'>
                     <div>
-                        <label className="label">
-                            <span className="text-base">Category</span>
-                        </label>
-                        <select name='genre' className="select select-bordered w-full" required>
-                            {
-                                categories.map(c => <option value={c.name} key={c._id}>{c.name}</option>)
-
-                            }
-                        </select>
-                    </div>
-                    <div>
-                        <label className="label">
-                            <span className="text-base">Condition</span>
-                        </label>
-                        <select name='condition' className="select select-bordered w-full max-w-xs" required>
-                            <option value='New'>New</option>
-                            <option value='Excellent'>Used(Excellent)</option>
-                            <option value='Good'>Used(Good)</option>
-                            <option value='Fair'>Used(Fair)</option>
-                        </select>
+                        <button type="submit" disabled={loading} className="btn btn-primary">{loading ? 'Listing…' : 'List product'}</button>
                     </div>
                 </div>
 
-                <div className="flex gap-10">
-                    <div className="form-control w-full ">
-                        <label className="label">
-                            <span className="text-base">Phone Number</span>
-                        </label>
-                        <input type="tel" name='phone' placeholder="Type here" className="input input-bordered w-full" required />
-
-
-                    </div>
-                    <div className="form-control w-full ">
-                        <label className="label">
-                            <span className="text-base">location</span>
-                        </label>
-                        <input type="text" name='place' placeholder="Type here" className="input input-bordered w-full" required />
-
-                    </div>
-                </div>
-                <div className="flex gap-10">
-                    <div className="form-control w-full">
-                        <label className="label">
-                            <span className="text-base">Year of Purchase</span>
-                        </label>
-                        <input
-                            type="number"
-                            name="yearOfPurchase"
-                            placeholder="Type here"
-                            className="input input-bordered w-full"
-                            value={yearOfPurchase}
-                            onChange={handleYearOfPurchaseChange}
-                            required
-                        />
-                        {yearOfPurchaseError && (
-                            <p className="text-red-500">{yearOfPurchaseError}</p>
-                        )}
-                    </div>
-                    <div className="form-control w-full">
-                        <label className="label">
-                            <span className="text-base">Year of Used</span>
-                        </label>
-                        <input
-                            type="number"
-                            name="yearOfUse"
-                            placeholder="Type here"
-                            className="input input-bordered w-full"
-                            value={yearOfUse}
-                            onChange={handleYearOfUseChange}
-                            required
-                        />
-                        {yearOfUseError && <p className="text-red-500">{yearOfUseError}</p>}
-                    </div>
-                </div>
-
-
-                <div className="form-control w-1/2 mx-auto">
-                    <label className="label">
-                        <span className="text-base">Please input the quantity</span>
-                    </label>
-                    <input
-                        type="number"
-                        name="quantity"
-                        placeholder="Type here"
-                        className="input input-bordered w-full"
-                        value={quantity}
-                        onChange={handleQuantityChange}
-                        required
-                    />
-                    {quantityError && <p className="text-red-500">{quantityError}</p>}
-                </div>
-
-
-                <div >
-
-                    <PrimaryButton
-                        type='submit'
-                        disabled={!formValid || loading}
-                        classes='w-full mt-6 px-8 py-3 font-semibold rounded-md bg-gray-900 hover:bg-gray-700 hover:text-white text-gray-100 transition ease-in-out delay-0 hover:-translate-y-1 hover:scale-110 duration-200 ... '
-
-                    >
-                        {loading ? <SmallSpinner></SmallSpinner> : 'Add Product'}
-                    </PrimaryButton>
-
-                </div>
+                <label
+                    htmlFor="photo"
+                    className="ph box-border flex min-h-[320px] min-w-0 flex-[1_1_260px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[14px] border border-dashed border-edge bg-mist p-6 text-center text-muted"
+                >
+                    {preview ? (
+                        <img src={preview} alt="Your upload" className="max-h-[300px] w-full rounded-lg object-contain" />
+                    ) : (
+                        <>
+                            <span className="text-brand"><ImageIcon /></span>
+                            <span className="font-semibold text-ink">Add a photo</span>
+                            <span className="text-[15px]">Daylight and a plain background work best</span>
+                        </>
+                    )}
+                    <input id="photo" name="photo" type="file" accept="image/*" required onChange={handlePhoto} className="w-full text-[15px]" />
+                </label>
             </form>
-        </div>
+        </>
     );
 };
 
