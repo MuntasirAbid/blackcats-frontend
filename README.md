@@ -4,14 +4,15 @@ A marketplace for second-hand items. Sellers list products, buyers order and
 pay for them with Stripe, and an admin looks after sellers, buyers and reported
 items.
 
-React 18, React Router, React Query, Tailwind CSS with daisyUI, Stripe Elements.
+React 18, React Router, React Query, Tailwind CSS, Stripe Elements.
 API: [blackcats-backend](https://github.com/MuntasirAbid/blackcats-backend)
 
 ## Features
 
-- Browse by category, search, and page through advertised products
+- Search, and filter listings by category, price, location and verified sellers, with sorting and paging
+- Featured (advertised) listings on the home page
 - Product page with seller details and a verified-seller badge
-- Cart in the browser; checking out places one order per product
+- Cart in the browser, grouped by seller; placing orders creates one order per product, with a meeting place and phone number
 - Pay for orders by card (Stripe test mode) from My Orders
 - Sellers add products (with photo upload), advertise or delete them, and see who bought
 - Admins verify or remove sellers and buyers, and review reported products
