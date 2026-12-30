@@ -1,37 +1,41 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FaPinterest } from "react-icons/fa";
-import { FaInstagram } from "react-icons/fa";
 
-const Footer = () => {
-    return (
-        <footer className="footer footer-center p-5 text-base-content rounded">
-            <div className="grid grid-flow-col gap-4">
+const column = 'flex flex-[1_1_130px] flex-col';
+const heading = 'mb-2 font-semibold text-white';
+const item = 'py-[7px] text-[#DCE8E0] no-underline hover:text-white';
 
-                <li className="text-white  font-semibold text-xl hover:text-green-600">
-                    <Link to="/">Home</Link>
-                </li>
-                <li className="text-white font-semibold text-xl  hover:text-green-600">
-                    <Link to="/blog">FAQ</Link>
-                </li>
-
-            </div>
-            <div>
-                <div className="grid grid-flow-col gap-4">
-
-                    <a target='_blank' rel="noreferrer" href='https://pin.it/733Z3Zw'>
-                        <FaPinterest className='h-8 w-8 text-green-500 hover:text-green-600 cursor-pointer transition ease-in-out delay-0 hover:-translate-y-1 hover:scale-110 duration-200'></FaPinterest></a>
-                    <a target='_blank' rel="noreferrer" href='https://www.instagram.com/blackcats_thestore/?igsh=aTY0MGR4Zzh0ZnR5'>
-                        <FaInstagram className='h-8 w-8 text-green-500 hover:text-green-600 cursor-pointer transition ease-in-out delay-0 hover:-translate-y-1 hover:scale-110 duration-200'></FaInstagram>
-                    </a>
-
-                </div>
-            </div>
-            <div>
-                <p className='text-green-400'>Copyright © 2023 - All right reserved by BlackCats Team</p>
-            </div>
-        </footer>
-    );
-};
+const Footer = () => (
+  <div className="bg-[#0B241C] text-[#DCE8E0]">
+    <footer className="page pb-7 pt-[52px]">
+      <div className="flex flex-wrap gap-x-12 gap-y-9 max-sm:gap-x-6 max-sm:gap-y-7">
+        <div className="flex-[2_1_300px]">
+          <Link to="/" className="font-serif text-[28px] font-normal text-white no-underline hover:text-white">Black Cats</Link>
+          <p className="mb-0 mt-3 max-w-[24em] text-[#A3B9AE]">
+            A marketplace for trading goods across the country. Sell your own things and buy for less.
+          </p>
+        </div>
+        <div className={column}>
+          <span className={heading}>Buying</span>
+          <Link className={item} to="/listings">All listings</Link>
+          <Link className={item} to="/dashboard/my-orders">My orders</Link>
+          <Link className={item} to="/cart">Cart</Link>
+        </div>
+        <div className={column}>
+          <span className={heading}>Selling</span>
+          <Link className={item} to="/dashboard/addproduct">Sell an item</Link>
+          <Link className={item} to="/dashboard/myproduct">My products</Link>
+          <Link className={item} to="/dashboard/mybuyer">My buyers</Link>
+        </div>
+        <div className={column}>
+          <span className={heading}>Help</span>
+          <Link className={item} to="/faq">FAQ</Link>
+          <Link className={item} to="/contactUs">Contact us</Link>
+        </div>
+      </div>
+      <p className="mb-0 mt-9 border-t border-[#27473B] pt-5 text-sm text-[#A3B9AE]">© 2026 Black Cats. All rights reserved.</p>
+    </footer>
+  </div>
+);
 
 export default Footer;
