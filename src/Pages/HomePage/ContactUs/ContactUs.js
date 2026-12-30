@@ -1,70 +1,63 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import emailjs from '@emailjs/browser';
-import { useRef } from "react";
-import toast, { Toaster } from 'react-hot-toast';
-import contactImg from "../../../../src/assets/MicrosoftTeams-image.png"
-import { GrContact } from "react-icons/gr";
+import contactImg from '../../../assets/design/register.jpg';
 
 const ContactUs = () => {
+    const form = useRef();
+    const [note, setNote] = useState('');
+    const [sending, setSending] = useState(false);
 
- const form = useRef();
+    const sendEmail = (e) => {
+        e.preventDefault();
+        setSending(true);
+        setNote('');
 
- const sendEmail = (e) => {
-  e.preventDefault();
+        emailjs.sendForm(process.env.REACT_APP_EMAILJS_SERVICE, process.env.REACT_APP_EMAILJS_TEMPLATE, form.current, process.env.REACT_APP_EMAILJS_KEY)
+            .then(() => {
+                setNote('Thanks, your message has been sent.');
+                form.current.reset();
+            }, () => {
+                setNote('The message could not be sent. Please try again later.');
+            })
+            .finally(() => setSending(false));
+    };
 
-  emailjs.sendForm(process.env.REACT_APP_EMAILJS_SERVICE, process.env.REACT_APP_EMAILJS_TEMPLATE, form.current, process.env.REACT_APP_EMAILJS_KEY)
-   .then(() => {
-    toast.success('Message send to BlackCats')
-   }, () => {
-    toast.error('The message could not be sent. Please try again later.')
-   });
-  e.target.reset();
-
- };
-
- return (
-  <div className='h-full'>
-
-   <section id="contact">
-    <div className='flex'>
-     <h1 className="normal-case font-serif text-green-400 text-3xl ml-10 mt-10">Contact Us</h1>
-     <div className='text-3xl ml-4 mt-11'><GrContact className='text-green-400' ></GrContact></div>
-    </div>
-
-
-    <div className="flex px-8">
-
-     <div className="card w-full">
-      <form ref={form} onSubmit={sendEmail} className="card-body">
-
-       <div className="form-control">
-        <input type="text" placeholder="Name" name='user_name' className="input border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500" />
-       </div>
-       <div className="form-control">
-        <input type="email" placeholder="Email Address" name='user_email' required className="input  border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500" />
-       </div>
-
-       <div className="form-control ">
-        <input type="text" placeholder="Subject" name='subject' className="input border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500 " />
-       </div>
-
-       <textarea style={{ height: "136px" }} className="textarea border-2 placeholder-white bg-stone-500 caret-white text-black focus:border-green-500" placeholder="Your message" name='message' required></textarea>
-       <div className="form-control mt-6">
-        <button type="submit" className="btn  text-white bg-gradient-to-r from-green-400 via-green-600 to-green-400 hover:from-green-500 hover:via-green-700 hover:to-green-500 focus:from-gray-200 focus:via-gray-400 focus:to-gray-200 hover:text-white">Sent</button>
-        <Toaster></Toaster>
-       </div>
-      </form>
-     </div>
-
-     <div className='flex justify-end items-center '>
-      <img className='w-3/4 h-4/5 ' src={contactImg} alt="People chatting" />
-     </div>
-    </div>
-
-   </section>
-
-  </div>
- );
+    return (
+        <main className="page flex flex-wrap gap-x-[72px] gap-y-12 pb-24 pt-14">
+            <div className="min-w-0 flex-[1_1_420px]">
+                <h1 className="mb-8 text-[34px] leading-[1.1]">Contact us</h1>
+                <form ref={form} onSubmit={sendEmail} className="flex flex-col gap-5">
+                    <div className="flex flex-wrap gap-5">
+                        <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
+                            <label htmlFor="name" className="font-medium">Name</label>
+                            <input id="name" name="user_name" type="text" required className="field" />
+                        </div>
+                        <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
+                            <label htmlFor="email" className="font-medium">Email</label>
+                            <input id="email" name="user_email" type="email" required className="field" />
+                        </div>
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                        <label htmlFor="subject" className="font-medium">Subject</label>
+                        <input id="subject" name="subject" type="text" className="field" />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                        <label htmlFor="message" className="font-medium">Message</label>
+                        <textarea id="message" name="message" rows="5" required className="field resize-y !py-3" />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4">
+                        <button type="submit" disabled={sending} className="btn btn-primary">{sending ? 'Sending…' : 'Send message'}</button>
+                        <span role="status">{note}</span>
+                    </div>
+                </form>
+            </div>
+            <img
+                src={contactImg}
+                alt="A grey cat on a glass table, looking down at a phone"
+                className="min-h-[320px] min-w-0 max-w-full flex-[1_1_420px] rounded-lg object-cover object-[45%_50%]"
+            />
+        </main>
+    );
 };
 
 export default ContactUs;
