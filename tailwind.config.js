@@ -1,25 +1,23 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./src/**/*.{js,jsx,ts,tsx}", 'node_modules/flowbite-react/lib/esm/**/*.js'
-    , "./src/**/*.{js,jsx,ts,tsx}"
-  ],
-  daisyui: {
-    themes: [
-      {
-        booktheme: {
-          primary: '#78290f',
-          secondary: '#faf4d3',
-          accent: "#3A4256",
-          neutral: "#3D4451",
-          "base-100": "#FFFFFF",
-        }
-      },
-      "cupcake"
-    ]
-  },
+  content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        brand: { DEFAULT: '#0A6B4B', dark: '#0A5B40', tint: '#E3F0E9' },
+        ink: '#0E2019',
+        muted: '#4C5F56',
+        line: '#E1E7E3',
+        rule: '#D9E1DB',
+        edge: '#7D9187',
+        mist: '#F4F6F4',
+      },
+      fontFamily: {
+        sans: ["'Hanken Grotesk'", 'sans-serif'],
+        serif: ["'Marcellus'", 'serif'],
+      },
+      maxWidth: { page: '1280px' },
+    },
   },
-  plugins: [require("daisyui"), require('flowbite/plugin')],
+  plugins: [],
 }
