@@ -2,57 +2,32 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import toast from 'react-hot-toast';
 import { FaCheckCircle } from 'react-icons/fa';
+import { api } from '../../../../api/client';
 import BigLoading from '../../../../Components/Loading/BigLoading';
 import NoElements from '../../NoElements/NoElements';
 
 const AllSellers = () => {
     const { data: sellers = [], refetch, isLoading } = useQuery({
         queryKey: ['sellers'],
-        queryFn: () => fetch('https://buy-sell-store-backend.vercel.app/sellers', {
-            headers: {
-
-                authorization: `bearer ${localStorage.getItem("bookToken")}`
-            }
-        })
-            .then(res => res.json())
+        queryFn: () => api('/users', { params: { role: 'Seller' } }).then(res => res.data)
     })
-    console.log(sellers)
-
 
     const handleDelete = (id) => {
-        console.log(id)
-        fetch(`https://buy-sell-store-backend.vercel.app/sellers/${id}`, {
-            method: "DELETE",
-            headers: {
-
-                authorization: `bearer ${localStorage.getItem("bookToken")}`
-            }
-        })
-            .then(res => res.json())
-            .then(data => {
-                console.log(data)
+        api(`/users/${id}`, { method: "DELETE" })
+            .then(() => {
                 toast.success("Delete Successfully !")
                 refetch()
             })
+            .catch(error => toast.error(error.message))
     }
+
     const handleVerify = (id) => {
-        console.log(id)
-        fetch(`https://buy-sell-store-backend.vercel.app/sellers/${id}`, {
-            method: "PUT",
-            headers: {
-
-                authorization: `bearer ${localStorage.getItem("bookToken")}`
-            }
-        })
-            .then(res => res.json())
-            .then(data => {
-                console.log(data)
-                if (data.modifiedCount > 0) {
-
-                    toast.success("Verify Successfully !")
-                    refetch()
-                }
+        api(`/users/${id}/verify`, { method: "PATCH" })
+            .then(() => {
+                toast.success("Verify Successfully !")
+                refetch()
             })
+            .catch(error => toast.error(error.message))
     }
 
     if (isLoading) {

@@ -1,20 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import { AuthContext } from '../../../../Contexts/AuthProvider';
+import { api } from '../../../../api/client';
+import { uploadImage } from '../../../../api/images';
 import PrimaryButton from '../../../../Components/button/ButtonPrimary';
 import SmallSpinner from '../../../../Components/Loading/SmallLoading';
-import BigLoading from '../../../../Components/Loading/BigLoading';
 
 const AddProduct = () => {
-    const { user } = useContext(AuthContext)
     const navigate = useNavigate()
     const { data: categories = [] } = useQuery({
         queryKey: ['categories'],
-        queryFn: () => fetch('https://buy-sell-store-backend.vercel.app/bookGenre')
-            .then(res => res.json())
-
+        queryFn: () => api('/categories').then(res => res.data)
     })
     const [quantity, setQuantity] = useState('');
     const [yearOfPurchase, setYearOfPurchase] = useState('');
@@ -68,69 +65,37 @@ const AddProduct = () => {
         }
     };
 
-    const handleSubmit = (e) => {
-        setLoading(true)
+    const handleSubmit = async (e) => {
         e.preventDefault()
         const form = e.target;
-        const name = form.product.value;
-        const summery = form.des.value;
-        const resalePrice = form.resalePrice.value;
-        const originalPrice = form.originalPrice.value;
-        const yearOfUse = form.yearOfUse.value;
-        const yearOfPurchase = form.yearOfPurchase.value;
-        const sellerName = user?.displayName;
-        const sellerEmail = user.email;
-        const condition = form.condition.vale;
-        const location = form.place.value;
-        const sellerPhone = form.phone.value;
-        const productQuantity = form.quantity.value;
-        const genre = form.genre.value;
-        const image = form.photo.files[0]
-        const status = "Available"
+        setLoading(true)
 
-        const formData = new FormData()
-        formData.append('image', image)
-
-        const url = `https://api.imgbb.com/1/upload?key=${process.env.REACT_APP_IMG}`
-
-        fetch(url, {
-            method: "POST",
-            body: formData
-        })
-            .then(res => res.json())
-            .then(data => {
-                console.log(data)
-                const img = data?.data?.display_url;
-                const product = { name, status, summery, resalePrice, originalPrice, yearOfPurchase, yearOfUse, sellerEmail, sellerName, sellerPhone, productQuantity, img, condition, location, genre }
-                fetch('https://buy-sell-store-backend.vercel.app/products', {
-                    method: "POST",
-                    headers: {
-                        "content-type": "application/json",
-                        authorization: `bearer ${localStorage.getItem("bookToken")}`
-                    },
-                    body: JSON.stringify(product)
-                })
-                    .then(res => res.json())
-                    .then(data => {
-                        console.log(data)
-                        if (data.acknowledged) {
-                            toast.success("Added Successfully! Please press the Advertise button to show the product in our Collections")
-                            navigate('/dashboard/myproduct')
-                            setLoading(false)
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        toast.error("An error occurred while adding the product");
-                        setLoading(false);
-                    });
+        try {
+            const img = await uploadImage(form.photo.files[0])
+            await api('/products', {
+                method: 'POST',
+                body: {
+                    name: form.product.value,
+                    description: form.des.value,
+                    category: form.genre.value,
+                    condition: form.condition.value,
+                    originalPrice: Number(form.originalPrice.value),
+                    resalePrice: Number(form.resalePrice.value),
+                    yearOfPurchase: Number(form.yearOfPurchase.value),
+                    yearOfUse: Number(form.yearOfUse.value),
+                    quantity: Number(form.quantity.value),
+                    sellerPhone: form.phone.value,
+                    location: form.place.value,
+                    img,
+                },
             })
-            .catch(error => {
-                console.error('Error:', error);
-                toast.error("An error occurred while uploading the image");
-                setLoading(false);
-            });
-
+            toast.success("Added Successfully! Please press the Advertise button to show the product in our Collections")
+            navigate('/dashboard/myproduct')
+        } catch (error) {
+            toast.error(error.message)
+        } finally {
+            setLoading(false)
+        }
     }
 
     return (
@@ -185,7 +150,7 @@ const AddProduct = () => {
                         </label>
                         <select name='genre' className="select select-bordered w-full" required>
                             {
-                                categories.map(c => <option value={c.genre} key={c._id}>{c.genre}</option>)
+                                categories.map(c => <option value={c.name} key={c._id}>{c.name}</option>)
 
                             }
                         </select>
@@ -208,7 +173,7 @@ const AddProduct = () => {
                         <label className="label">
                             <span className="text-base">Phone Number</span>
                         </label>
-                        <input type="number" name='phone' placeholder="Type here" className="input input-bordered w-full" required />
+                        <input type="tel" name='phone' placeholder="Type here" className="input input-bordered w-full" required />
 
 
                     </div>
@@ -277,6 +242,7 @@ const AddProduct = () => {
 
                     <PrimaryButton
                         type='submit'
+                        disabled={!formValid || loading}
                         classes='w-full mt-6 px-8 py-3 font-semibold rounded-md bg-gray-900 hover:bg-gray-700 hover:text-white text-gray-100 transition ease-in-out delay-0 hover:-translate-y-1 hover:scale-110 duration-200 ... '
 
                     >

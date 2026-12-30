@@ -1,11 +1,10 @@
-import { async } from '@firebase/util';
 import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { api } from '../../../../api/client';
 
 const CheckoutForm = ({ booking }) => {
-    console.log(booking)
-    const { price, book, img, buyerName, buyerEmail, location, sellerName, sellerEmail } = booking;
+    const { buyerName, buyerEmail } = booking;
 
     const [cardError, setCardError] = useState('');
     const [success, setSuccess] = useState('');
@@ -17,103 +16,51 @@ const CheckoutForm = ({ booking }) => {
     const elements = useElements();
 
     useEffect(() => {
-        // Create PaymentIntent as soon as the page loads
-        fetch("https://buy-sell-store-backend.vercel.app/create-payment-intent", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                authorization: `bearer ${localStorage.getItem('bookToken')}`
-            },
-            body: JSON.stringify({ price }),
-        })
-            .then((res) => res.json())
-            .then((data) => setClientSecret(data.clientSecret));
-    }, [price]);
+        // The server works out the amount from the order, so only the id is sent.
+        api('/payments/intent', { method: 'POST', body: { bookingId: booking._id } })
+            .then((data) => setClientSecret(data.clientSecret))
+            .catch((error) => setCardError(error.message));
+    }, [booking._id]);
 
     const handleSubmit = async (e) => {
         e.preventDefault()
 
-
-
-        if (!stripe || !elements) {
-
+        const card = elements?.getElement(CardElement);
+        if (!stripe || !card) {
             return;
         }
 
+        setCardError('');
+        setProcessing(true);
 
-        const card = elements.getElement(CardElement);
-
-        if (card == null) {
-            return;
-        }
-
-
-        const { error, paymentMethod } = await stripe.createPaymentMethod({
-            type: 'card',
-            card,
+        const { paymentIntent, error } = await stripe.confirmCardPayment(clientSecret, {
+            payment_method: {
+                card,
+                billing_details: { name: buyerName, email: buyerEmail },
+            },
         });
 
-
         if (error) {
-            console.log(error);
             setCardError(error.message);
-        }
-        else {
-            setCardError('');
-        }
-        setSuccess('');
-        setProcessing(true);
-        const { paymentIntent, error: confirmError } = await stripe.confirmCardPayment(
-            clientSecret,
-            {
-                payment_method: {
-                    card: card,
-                    billing_details: {
-                        name: buyerName,
-                        email: buyerEmail
-                    },
-                },
-            },
-        );
-
-
-        if (confirmError) {
-            setCardError(confirmError.message);
+            setProcessing(false);
             return;
         }
+
         if (paymentIntent.status === "succeeded") {
-            console.log('card info', card);
-            // store payment info in the database
-            const payment = {
-                price,
-                book,
-                transactionId: paymentIntent.id,
-                buyerEmail,
-                sellerEmail: sellerEmail,
-                bookingId: booking._id
+            // The server checks the payment with Stripe before marking the order as paid.
+            try {
+                await api('/payments/confirm', { method: 'POST', body: { bookingId: booking._id, paymentIntentId: paymentIntent.id } })
+                setSuccess('Congrats! your payment completed');
+                setTransactionId(paymentIntent.id);
+                toast.success("Payment Successfull !")
+            } catch (confirmError) {
+                setCardError(confirmError.message);
             }
-            fetch('https://buy-sell-store-backend.vercel.app/payments', {
-                method: 'POST',
-                headers: {
-                    'content-type': 'application/json',
-                    authorization: `bearer ${localStorage.getItem('bookToken')}`
-                },
-                body: JSON.stringify(payment)
-            })
-                .then(res => res.json())
-                .then(data => {
-                    console.log(data);
-                    if (data.insertedId) {
-                        setSuccess('Congrats! your payment completed');
-                        setTransactionId(paymentIntent.id);
-                        toast.success("Payment Successfull !")
-                    }
-                })
         }
 
         setProcessing(false)
-
     }
+
     return (
         <div className='mr-10'>
             <form onSubmit={handleSubmit}>

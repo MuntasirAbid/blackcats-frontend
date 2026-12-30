@@ -1,42 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import toast from 'react-hot-toast';
+import { api } from '../../../../api/client';
 import BigLoading from '../../../../Components/Loading/BigLoading';
 import NoElements from '../../NoElements/NoElements';
 
 const ReportAdmin = () => {
-
     const { data: reportedItems = [], refetch, isLoading } = useQuery({
         queryKey: ['reportedItems'],
-        queryFn: () => fetch('https://buy-sell-store-backend.vercel.app/products/reported', {
-            headers: {
-
-                authorization: `bearer ${localStorage.getItem("bookToken")}`
-            }
-        })
-            .then(res => res.json())
+        queryFn: () => api('/products/reported').then(res => res.data)
     })
 
     const handleDelete = (id) => {
-        console.log(id)
-        fetch(`https://buy-sell-store-backend.vercel.app/products/reported/${id}`, {
-            method: "DELETE",
-            headers: {
-
-                authorization: `bearer ${localStorage.getItem("bookToken")}`
-            }
-        })
-            .then(res => res.json())
-            .then(data => {
-                console.log(data)
-                if (data.deletedCount > 0) {
-
-                    toast.success("Delete Successfully !")
-                    refetch()
-                }
+        api(`/products/${id}`, { method: "DELETE" })
+            .then(() => {
+                toast.success("Delete Successfully !")
+                refetch()
             })
+            .catch(error => toast.error(error.message))
     }
-    console.log(reportedItems)
+
     if (isLoading) {
         return <BigLoading></BigLoading>
     }
@@ -74,12 +57,12 @@ const ReportAdmin = () => {
                                     <div className="flex items-center space-x-3">
                                         <div className="avatar">
                                             <div className="mask mask-squircle w-12 h-12">
-                                                <img src={reportedItem.img} alt="Avatar Tailwind CSS Component" />
+                                                <img src={reportedItem.img} alt={reportedItem.name} />
                                             </div>
                                         </div>
                                         <div>
                                             <div className="font-bold">{reportedItem.name}</div>
-                                            <div className="text-sm opacity-50">By {reportedItem.author}</div>
+                                            <div className="text-sm opacity-50">By {reportedItem.sellerName}</div>
                                         </div>
                                     </div>
                                 </td>
