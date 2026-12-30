@@ -12,14 +12,11 @@ const ContactUs = () => {
  const sendEmail = (e) => {
   e.preventDefault();
 
-  emailjs.sendForm('service_fvykxff', 'template_amzssdb', form.current, 'fS0vV5F_k8ihXdq6e')
-   .then((result) => {
-
+  emailjs.sendForm(process.env.REACT_APP_EMAILJS_SERVICE, process.env.REACT_APP_EMAILJS_TEMPLATE, form.current, process.env.REACT_APP_EMAILJS_KEY)
+   .then(() => {
     toast.success('Message send to BlackCats')
-
-   }, (error) => {
-    console.log(error.text);
-
+   }, () => {
+    toast.error('The message could not be sent. Please try again later.')
    });
   e.target.reset();
 
@@ -60,7 +57,7 @@ const ContactUs = () => {
      </div>
 
      <div className='flex justify-end items-center '>
-      <img className='w-3/4 h-4/5 ' src={contactImg} alt="" />
+      <img className='w-3/4 h-4/5 ' src={contactImg} alt="People chatting" />
      </div>
     </div>
 

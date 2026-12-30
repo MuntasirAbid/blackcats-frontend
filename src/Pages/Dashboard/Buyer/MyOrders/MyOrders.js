@@ -1,25 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useContext } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import BigLoading from '../../../../Components/Loading/BigLoading';
-import { AuthContext } from '../../../../Contexts/AuthProvider';
+import { api } from '../../../../api/client';
 import NoElements from '../../NoElements/NoElements';
 
 const MyOrders = () => {
-    const { user } = useContext(AuthContext)
-    const { data: myBookings = [], refetch, isLoading } = useQuery({
+    const { data: myBookings = [], isLoading } = useQuery({
         queryKey: ['myBookings'],
-        queryFn: () => fetch(`https://buy-sell-store-backend.vercel.app/bookings/${user?.email}`, {
-            headers: {
-
-                authorization: `bearer ${localStorage.getItem("bookToken")}`
-            }
-        })
-            .then(res => res.json())
+        queryFn: () => api('/bookings/mine').then(res => res.data)
     })
-    console.log(myBookings)
-
-
 
     if (isLoading) {
         return <BigLoading></BigLoading>
@@ -49,7 +39,7 @@ const MyOrders = () => {
                     <tbody>
 
                         {
-                            myBookings.length && myBookings?.map((myBooking, i) => <tr key={myBooking._id}>
+                            myBookings.map((myBooking, i) => <tr key={myBooking._id}>
                                 <th>
                                     {i + 1}
                                 </th>
@@ -57,10 +47,10 @@ const MyOrders = () => {
                                     <div className="flex items-center space-x-3">
                                         <div className="avatar">
                                             <div className="mask mask-squircle w-12 h-12">
-                                                <img src={myBooking.img} alt="Avatar Tailwind CSS Component" />
+                                                <img src={myBooking.img} alt={myBooking.productName} />
                                             </div>
                                         </div>
-                                        <div className="font-bold">{`${myBooking.book.slice(0, 60)}...`}</div>
+                                        <div className="font-bold">{myBooking.productName.length > 60 ? `${myBooking.productName.slice(0, 60)}...` : myBooking.productName}</div>
                                     </div>
                                 </td>
                                 <td>{myBooking.price}</td>
@@ -68,7 +58,7 @@ const MyOrders = () => {
 
                                 <td>
                                     {
-                                        myBooking.price && myBooking.status === "Available" &&
+                                        myBooking.status === "Pending" &&
 
                                         <Link to={`/dashboard/payment/${myBooking._id}`}>
 
@@ -76,7 +66,7 @@ const MyOrders = () => {
                                         </Link>
 
                                     }{
-                                        myBooking.status === "Sold" &&
+                                        myBooking.status === "Paid" &&
                                         <button className="btn btn-primary " >Paid</button>
 
                                     }

@@ -2,6 +2,7 @@ import React, { useContext, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AuthContext } from '../../Contexts/AuthProvider';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../../api/client';
 
 
 const Booking = ({ book, setModalBook }) => {
@@ -9,12 +10,13 @@ const Booking = ({ book, setModalBook }) => {
 
     const navigate = useNavigate()
 
-    const { name, author, img, originalPrice, resalePrice, status, location, post, sellerName, summery, yearOfUse, yearOfPurchase, sellerEmail } = book
+    const { name, resalePrice, quantity: inStock } = book
 
     const [quantity, setQuantity] = useState('');
     const [totalPrice, setTotalPrice] = useState(resalePrice);
     const [quantityError, setQuantityError] = useState()
     const [formValid, setFormValid] = useState(true)
+    const [submitting, setSubmitting] = useState(false)
 
     const handleQuantityChange = (event) => {
         const newQuantity = event.target.value;
@@ -23,42 +25,39 @@ const Booking = ({ book, setModalBook }) => {
         if (newQuantity <= 0) {
             setQuantityError("Quantity cannot be less then 1")
             setFormValid(false)
+        } else if (newQuantity > inStock) {
+            setQuantityError(`Only ${inStock} in stock`)
+            setFormValid(false)
         } else {
-            setTotalPrice(newQuantity * resalePrice);
+            setTotalPrice(Math.round(newQuantity * resalePrice * 100) / 100);
             setQuantityError('');
             setFormValid(true);
         }
     };
 
+    // Only what the buyer chose is sent. The server works out the price itself.
     const handleSubmit = (e) => {
         e.preventDefault()
 
         const form = e.target;
-        const location = form.place.value;
-        const phone = form.phone.value;
-        const quantity = form.quantity.value;
-        const buyerName = user.displayName;
+        setSubmitting(true)
 
-
-        const booking = { location, sellerName, phone, quantity, img, status, sellerEmail, buyerName, buyerEmail: user.email, book: name, price: totalPrice }
-
-
-        fetch("https://buy-sell-store-backend.vercel.app/bookings", {
-            method: "POST",
-            headers: {
-                "content-type": "application/json",
-                authorization: `bearer ${localStorage.getItem("bookToken")}`
+        api('/bookings', {
+            method: 'POST',
+            body: {
+                productId: book._id,
+                quantity: Number(form.quantity.value),
+                phone: form.phone.value,
+                location: form.place.value,
             },
-            body: JSON.stringify(booking)
         })
-            .then(res => res.json())
-            .then(data => {
-                console.log(data)
+            .then(() => {
                 setModalBook(null)
                 toast.success("Booking Successful! Please go to your order to pay for the product")
-                navigate("/dashboard")
+                navigate("/dashboard/my-orders")
             })
-        console.log(booking);
+            .catch(error => toast.error(error.message))
+            .finally(() => setSubmitting(false))
     }
 
     const handleCancel = () => {
@@ -68,8 +67,7 @@ const Booking = ({ book, setModalBook }) => {
         <>
             {book && (
                 <div >
-                    <input type="checkbox" id="book" className="modal-toggle" />
-                    <div className="modal">
+                    <div className="modal modal-open">
                         <div className="modal-box relative">
                             {/* <label htmlFor="book" className="btn btn-sm btn-circle absolute right-2 top-2">✕</label> */}
                             <h3 className="text-lg font-bold">Order "{name}" Now !</h3>
@@ -103,6 +101,8 @@ const Booking = ({ book, setModalBook }) => {
                                         <input
                                             type="number"
                                             name="quantity"
+                                            min="1"
+                                            max={inStock}
                                             placeholder="Type here"
                                             className="input input-bordered w-full"
                                             value={quantity}
@@ -120,7 +120,7 @@ const Booking = ({ book, setModalBook }) => {
                                         <label className="label">
                                             <span className="text-base">Name</span>
                                         </label>
-                                        <input type="text" placeholder="Type here" disabled defaultValue={user?.displayName} className="input input-bordered w-full " />
+                                        <input type="text" placeholder="Type here" disabled defaultValue={user?.name} className="input input-bordered w-full " />
 
                                     </div>
                                     <div className="form-control w-full ">
@@ -150,10 +150,10 @@ const Booking = ({ book, setModalBook }) => {
                                 </div>
                                 <div className='flex gap-5 justify-end'>
                                     <div className='flex justify-end my-2'>
-                                        <button type="submit" disabled={!formValid} className='btn bg-green-500 text-black hover:bg-green-600 border-none capitalize'>Buy</button>
+                                        <button type="submit" disabled={!formValid || submitting} className='btn bg-green-500 text-black hover:bg-green-600 border-none capitalize'>Buy</button>
                                     </div>
                                     <div className='flex justify-end my-2'>
-                                        <button onClick={handleCancel} className='btn bg-green-500 text-black hover:bg-red-500 border-none capitalize'>Cancel</button>
+                                        <button type="button" onClick={handleCancel} className='btn bg-green-500 text-black hover:bg-red-500 border-none capitalize'>Cancel</button>
                                     </div>
                                 </div>
                             </form>

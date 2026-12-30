@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Category from './Category';
+import { api } from '../../../api/client';
 import BigLoading from '../../../Components/Loading/BigLoading';
 
 
@@ -8,17 +9,10 @@ const Categories = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-
-        fetch('https://buy-sell-store-backend.vercel.app/categories')
-            .then(response => response.json())
-            .then(data => {
-                setCategories(data)
-                setLoading(false);
-
-            })
-            .catch(error => {
-                console.error(error);
-            });
+        api('/categories')
+            .then(({ data }) => setCategories(data))
+            .catch(error => console.error(error))
+            .finally(() => setLoading(false));
     }, []);
 
     if (loading) {

@@ -1,6 +1,4 @@
 import { Carousel } from 'flowbite-react';
-import img1 from "../../../assets/blackcat3.webp"
-import img2 from "../../../assets/BackgroundCat.avif"
 import img3 from "../../../assets/balckcat.jpg"
 import img4 from "../../../assets/blackcat2.jpeg"
 import { Link } from 'react-router-dom';

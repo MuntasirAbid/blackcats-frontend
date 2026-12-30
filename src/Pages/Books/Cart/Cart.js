@@ -1,11 +1,13 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { CiCirclePlus, CiCircleMinus } from "react-icons/ci";
 import { MdDeleteForever } from "react-icons/md";
+import toast from 'react-hot-toast';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { IoReturnDownForward } from "react-icons/io5";
 import { RiShoppingBag3Fill } from "react-icons/ri";
 import { AuthContext } from '../../../Contexts/AuthProvider';
 import ModalCart from './ModalCart';
+import { getCart, setCart } from '../../../utilities/cart';
 
 
 const Cart = () => {
@@ -19,60 +21,40 @@ const Cart = () => {
  const locations = useLocation()
 
  useEffect(() => {
-  // Fetch cart items from localStorage
-  const storedCartItems = JSON.parse(localStorage.getItem('cart')) || [];
-  setCartItems(storedCartItems);
- }, []); // Empty dependency array to run the effect only once on component mount
+  setCartItems(getCart());
+ }, []);
+
+ const update = (items) => {
+  setCartItems(items);
+  setCart(items);
+ }
 
  //delete specific item
  const handleDeleteItem = (index) => {
-  const updatedCartItems = [...cartItems];
-  updatedCartItems.splice(index, 1);
-  setCartItems(updatedCartItems);
-  updateLocalStorage(updatedCartItems);
+  update(cartItems.filter((_, i) => i !== index));
  }
 
- //increment quantity
+ //increment quantity, never past what the seller has in stock
  const handleIncrement = (index) => {
-  const updatedCartItems = [...cartItems];
-  updatedCartItems[index].quantity += 1;
-  setCartItems(updatedCartItems);
-  updateLocalStorage(updatedCartItems);
+  update(cartItems.map((item, i) => i === index && item.quantity < (item.stock ?? Infinity) ? { ...item, quantity: item.quantity + 1 } : item));
  };
 
  //decrement quantity
  const handleDecrement = (index) => {
-  const updatedCartItems = [...cartItems];
-  if (updatedCartItems[index].quantity > 1) {
-   updatedCartItems[index].quantity -= 1;
-   setCartItems(updatedCartItems);
-   updateLocalStorage(updatedCartItems);
-  }
+  update(cartItems.map((item, i) => i === index && item.quantity > 1 ? { ...item, quantity: item.quantity - 1 } : item));
  };
 
- const updateLocalStorage = (items) => {
-  localStorage.setItem('cart', JSON.stringify(items));
- };
-
- let total = 0;
- let subTotal = 0;
-
- for (const product of cartItems) {
-
-  subTotal += parseFloat(product.resalePrice) * product.quantity;
- }
-
- total = subTotal;
+ const total = Math.round(cartItems.reduce((sum, item) => sum + item.resalePrice * item.quantity, 0) * 100) / 100;
 
 
  const handleProcessToCheckout = () => {
 
-  if (user) {
-
-   setCartModal({ products: cartItems, total });
-  } else {
-
+  if (!user) {
    navigate('/login', { state: { from: locations } });
+  } else if (user.role !== 'Buyer') {
+   toast.error('Only buyer accounts can place orders')
+  } else {
+   setCartModal({ items: cartItems, total });
   }
  }
  return (
@@ -88,8 +70,8 @@ const Cart = () => {
 
      <div>
       {cartItems?.length > 0 && cartItems.map((item, index) => (
-       <div key={index} className="card card-side bg-gray-300 shadow-xl my-2">
-        <figure className='w-32 h-32'><img src={item.img} alt='' /></figure>
+       <div key={item._id} className="card card-side bg-gray-300 shadow-xl my-2">
+        <figure className='w-32 h-32'><img src={item.img} alt={item.name} /></figure>
         <div className="card-body">
          <h2 className="card-title">{`${item.name.slice(0, 60)}...`}</h2>
          <p>Price: {item.resalePrice}$</p>
@@ -121,7 +103,7 @@ const Cart = () => {
         <p >Total Price: <span className='font-bold'> ${total} </span></p>
 
         <div className="card-actions justify-end">
-         <label htmlFor="products" className="btn btn-sm capitalize border-none text-white bg-gradient-to-r from-green-500 via-green-600 to-green-500 hover:from-green-600 hover:via-green-700 hover:to-green-600 focus:from-gray-200 focus:via-gray-400 focus:to-gray-200 hover:text-white" onClick={handleProcessToCheckout} >Proceed to checkout</label>
+         <button type="button" className="btn btn-sm capitalize border-none text-white bg-gradient-to-r from-green-500 via-green-600 to-green-500 hover:from-green-600 hover:via-green-700 hover:to-green-600 focus:from-gray-200 focus:via-gray-400 focus:to-gray-200 hover:text-white" onClick={handleProcessToCheckout}>Proceed to checkout</button>
 
         </div>
        </div>
@@ -130,7 +112,7 @@ const Cart = () => {
      {
       cartModal &&
       <ModalCart
-       products={cartModal} setCartModal={setCartModal} totalProductPrices={total}
+       cart={cartModal} setCartModal={setCartModal}
       ></ModalCart>
      }
 

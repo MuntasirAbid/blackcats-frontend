@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import AdvertiseItem from './AdvertiseItem';
 
 import BigLoading from '../../../Components/Loading/BigLoading';
+import { api } from '../../../api/client';
 
 const AdvertiseItems = () => {
 
@@ -17,25 +18,25 @@ const AdvertiseItems = () => {
     // const collectionRef = useRef(null);
 
     useEffect(() => {
-        const url = `https://buy-sell-store-backend.vercel.app/advertiseProducts?search=${search}&page=${page}&size=${size}`;
-        fetch(url)
-            .then(res => res.json())
+        // The API counts pages from 1, this component from 0.
+        api('/products', { params: { advertised: true, search, page: page + 1, size } })
             .then(data => {
                 setCount(data.count)
-                setAdvertiseItems(data.advertiseItems);
-                setLoading(false)
-
+                setAdvertiseItems(data.data);
             })
+            .catch(error => console.error(error))
+            .finally(() => setLoading(false))
     }, [page, size, search])
 
     const handleSearch = () => {
+        setPage(0);
         setSearch(searchRef.current.value);
     }
 
     const pages = Math.ceil(count / size);
 
     if (loading) {
-        <BigLoading></BigLoading>
+        return <BigLoading></BigLoading>
     }
 
     if (advertiseItems) {
@@ -45,7 +46,7 @@ const AdvertiseItems = () => {
                 <h2 className='  text-green-500 text-4xl font-semibold text-center py-16'>Our Collections</h2>
                 <div className='grid place-items-center mb-20'>
 
-                    <input className='input input-bordered input-sm' onChange={handleSearch} ref={searchRef} type="text" placeholder='Search here' />
+                    <input aria-label="Search products" className='input input-bordered input-sm' onChange={handleSearch} ref={searchRef} type="text" placeholder='Search here' />
                 </div>
 
                 <div className='grid place-items-center  grid-cols-1  lg:grid-cols-4 md:grid-cols-3 gap-16'>
@@ -65,9 +66,9 @@ const AdvertiseItems = () => {
                         > {number + 1}
                         </button>)
                     }
-                    <select className='join-item btn ml-5' onChange={event => setSize(event.target.value)}>
+                    <select aria-label="Items per page" className='join-item btn ml-5' value={size} onChange={event => { setPage(0); setSize(Number(event.target.value)) }}>
                         <option value="5">5</option>
-                        <option value="8" selected>8</option>
+                        <option value="8">8</option>
                         <option value="15">15</option>
                         <option value="20">20</option>
                     </select>
