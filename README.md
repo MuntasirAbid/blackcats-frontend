@@ -39,6 +39,14 @@ are simply unavailable without it. Everything else works without them.
 
 `npm test` runs the unit tests and `npm run build` makes a production build.
 
+## Deploy on Vercel
+
+Import the repo in Vercel (it detects Create React App) and add the variables
+above under Environment Variables. `vercel.json` makes direct links such as
+`/dashboard/my-orders` work after a reload. The variables are baked in at build
+time, so redeploy after changing one. Set the API's `CLIENT_URL` to the
+deployed site's address so the browser is allowed to call it.
+
 ## Demo accounts
 
 After running `npm run seed` in the backend:
