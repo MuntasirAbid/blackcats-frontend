@@ -52,7 +52,7 @@ const Home = () => {
     return (
         <main>
             <section className="hero text-white" style={{ '--hero': `url(${hero})` }}>
-                <div className="hero-in page flex min-h-[400px] flex-col items-start justify-center gap-[18px] py-12">
+                <div className="hero-in page flex flex-col items-start justify-center gap-[18px] py-12">
                     <h1 className="m-0 max-w-[11em] text-[clamp(36px,3.9vw,54px)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
                         Buy and sell with people across the country
                     </h1>

@@ -80,12 +80,23 @@
   background-image: linear-gradient(90deg, rgba(4,18,13,.86) 0%, rgba(4,18,13,.55) 38%, rgba(4,18,13,0) 64%), var(--hero);
   background-size: cover; background-position: 50% 24%;
 }
+/* The hero grows with the screen so the photo is never cropped down to a strip. */
+.hero-in { min-height: clamp(400px, 34vw, 640px); }
+/* The photo is 1920px wide: on bigger screens keep it that size instead of blowing it up. */
+@media (min-width: 1921px) {
+  .hero {
+    background-size: auto, 1920px auto; background-repeat: no-repeat;
+    background-position: 0 0, right 22%;
+  }
+}
+/* Phones: the photo sits on top and the text below it, so the text never covers the cat's face. */
 @media (max-width: 760px) {
   .hero {
-    background-image: linear-gradient(0deg, rgba(4,18,13,.94) 0%, rgba(4,18,13,.72) 42%, rgba(4,18,13,0) 74%), var(--hero);
-    background-position: 59% 0;
+    background-image: linear-gradient(180deg, rgba(4,18,13,0) calc(max(100vw, 640px) / 1.88 - 150px), #04120D calc(max(100vw, 640px) / 1.88)), var(--hero);
+    background-size: 100% 100%, max(100%, 640px) auto; background-repeat: no-repeat;
+    background-position: 0 0, 62% 0;
   }
-  .hero-in { min-height: 520px !important; justify-content: flex-end !important; padding-bottom: 32px !important; }
+  .hero-in { min-height: calc(max(100vw, 640px) / 1.88 + 330px); justify-content: flex-end !important; padding-bottom: 32px !important; }
 }
 
 /* Header */
