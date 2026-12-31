@@ -18,31 +18,39 @@ API: [blackcats-backend](https://github.com/MuntasirAbid/blackcats-backend)
 - Admins verify or remove sellers and buyers, and review reported products
 - Email and password accounts with Buyer or Seller roles; pages are guarded by role
 
-## Screenshots
+## 📸 Screenshots
 
-<img src="docs/readme/01-home.jpg" width="100%" alt="Home page">
+| Home | Listings with filters |
+| ---- | --------------------- |
+| ![Home](docs/readme/01-home.jpg) | ![Listings with filters](docs/readme/02-category-books.jpg) |
 
-<p>
-  <img src="docs/readme/02-category-books.jpg" width="49%" alt="Listings with filters">
-  <img src="docs/readme/03-product-details.jpg" width="49%" alt="Product page">
-  <img src="docs/readme/04-order-modal.jpg" width="49%" alt="Placing an order">
-  <img src="docs/readme/05-cart.jpg" width="49%" alt="Cart grouped by seller">
-  <img src="docs/readme/10-buyer-my-orders.jpg" width="49%" alt="Buyer orders">
-  <img src="docs/readme/12-seller-my-products.jpg" width="49%" alt="Seller products">
-  <img src="docs/readme/11-seller-add-product.jpg" width="49%" alt="Add a product">
-  <img src="docs/readme/14-admin-all-sellers.jpg" width="49%" alt="Admin sellers">
-</p>
+| Product page | Placing an order |
+| ------------ | ---------------- |
+| ![Product page](docs/readme/03-product-details.jpg) | ![Placing an order](docs/readme/04-order-modal.jpg) |
+
+| Cart grouped by seller | Log in |
+| ---------------------- | ------ |
+| ![Cart grouped by seller](docs/readme/05-cart.jpg) | ![Log in](docs/readme/06-login.jpg) |
+
+| Buyer: my orders | Seller: add a product |
+| ---------------- | --------------------- |
+| ![Buyer: my orders](docs/readme/10-buyer-my-orders.jpg) | ![Seller: add a product](docs/readme/11-seller-add-product.jpg) |
+
+| Seller: my products | Seller: my buyers |
+| ------------------- | ----------------- |
+| ![Seller: my products](docs/readme/12-seller-my-products.jpg) | ![Seller: my buyers](docs/readme/13-seller-my-buyers.jpg) |
+
+| Admin: all sellers | Admin: reported items |
+| ------------------ | --------------------- |
+| ![Admin: all sellers](docs/readme/14-admin-all-sellers.jpg) | ![Admin: reported items](docs/readme/16-admin-reported-items.jpg) |
 
 On phones:
 
-<p>
-  <img src="docs/readme/m-01-home.jpg" width="23%" alt="Home on a phone">
-  <img src="docs/readme/m-03-product-details.jpg" width="23%" alt="Product on a phone">
-  <img src="docs/readme/m-05-cart.jpg" width="23%" alt="Cart on a phone">
-  <img src="docs/readme/m-10-buyer-my-orders.jpg" width="23%" alt="Orders on a phone">
-</p>
+| Home | Product | Cart | My orders |
+| ---- | ------- | ---- | --------- |
+| ![Home](docs/readme/m-01-home.jpg) | ![Product](docs/readme/m-03-product-details.jpg) | ![Cart](docs/readme/m-05-cart.jpg) | ![My orders](docs/readme/m-10-buyer-my-orders.jpg) |
 
-These are the top of each page. All 17 full pages, at desktop and phone size, are in [`docs/screenshots`](docs/screenshots).
+These show the top of each page. All 17 full pages, at desktop and phone size, are in [`docs/screenshots`](docs/screenshots).
 
 ## Run it
 
