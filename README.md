@@ -20,25 +20,29 @@ API: [blackcats-backend](https://github.com/MuntasirAbid/blackcats-backend)
 
 ## Screenshots
 
-![Home page](docs/screenshots/desktop/01-home.png)
+<img src="docs/readme/01-home.jpg" width="100%" alt="Home page">
 
-| | |
-| --- | --- |
-| ![Listings with filters](docs/screenshots/desktop/02-category-books.png) | ![Product page](docs/screenshots/desktop/03-product-details.png) |
-| ![Placing an order](docs/screenshots/desktop/04-order-modal.png) | ![Cart grouped by seller](docs/screenshots/desktop/05-cart.png) |
-| ![Buyer orders](docs/screenshots/desktop/10-buyer-my-orders.png) | ![Seller products](docs/screenshots/desktop/12-seller-my-products.png) |
-| ![Add a product](docs/screenshots/desktop/11-seller-add-product.png) | ![Admin sellers](docs/screenshots/desktop/14-admin-all-sellers.png) |
+<p>
+  <img src="docs/readme/02-category-books.jpg" width="49%" alt="Listings with filters">
+  <img src="docs/readme/03-product-details.jpg" width="49%" alt="Product page">
+  <img src="docs/readme/04-order-modal.jpg" width="49%" alt="Placing an order">
+  <img src="docs/readme/05-cart.jpg" width="49%" alt="Cart grouped by seller">
+  <img src="docs/readme/10-buyer-my-orders.jpg" width="49%" alt="Buyer orders">
+  <img src="docs/readme/12-seller-my-products.jpg" width="49%" alt="Seller products">
+  <img src="docs/readme/11-seller-add-product.jpg" width="49%" alt="Add a product">
+  <img src="docs/readme/14-admin-all-sellers.jpg" width="49%" alt="Admin sellers">
+</p>
 
 On phones:
 
 <p>
-  <img src="docs/screenshots/mobile/01-home.png" width="22%" alt="Home on a phone">
-  <img src="docs/screenshots/mobile/03-product-details.png" width="22%" alt="Product on a phone">
-  <img src="docs/screenshots/mobile/05-cart.png" width="22%" alt="Cart on a phone">
-  <img src="docs/screenshots/mobile/10-buyer-my-orders.png" width="22%" alt="Orders on a phone">
+  <img src="docs/readme/m-01-home.jpg" width="23%" alt="Home on a phone">
+  <img src="docs/readme/m-03-product-details.jpg" width="23%" alt="Product on a phone">
+  <img src="docs/readme/m-05-cart.jpg" width="23%" alt="Cart on a phone">
+  <img src="docs/readme/m-10-buyer-my-orders.jpg" width="23%" alt="Orders on a phone">
 </p>
 
-All 17 pages at desktop and phone size are in [`docs/screenshots`](docs/screenshots).
+These are the top of each page. All 17 full pages, at desktop and phone size, are in [`docs/screenshots`](docs/screenshots).
 
 ## Run it
 
