@@ -1,24 +1,24 @@
-# Black Cats
+# 🛍️ Black Cats - Frontend
 
-A marketplace for second-hand items. Sellers list products, buyers order and
-pay for them with Stripe, and an admin looks after sellers, buyers and reported
-items.
+A marketplace for second-hand items. Sellers list products, buyers order and pay for them with Stripe, and an admin looks after sellers, buyers and reported listings. Built with **React 18**, **React Router**, **React Query** and **Tailwind CSS**, on top of a REST API I also built (TypeScript, Express, MongoDB).
 
-React 18, React Router, React Query, Tailwind CSS, Stripe Elements.
-API: [blackcats-backend](https://github.com/MuntasirAbid/blackcats-backend)
+**Backend repository:** [blackcats-backend](https://github.com/MuntasirAbid/blackcats-backend)
 
-## Features
+## 🌐 Try it
 
-- Search, and filter listings by category, price, location and verified sellers, with sorting and paging
-- Featured (advertised) listings on the home page
-- Product page with seller details and a verified-seller badge
-- Cart in the browser, grouped by seller; placing orders creates one order per product, with a meeting place and phone number
-- Pay for orders by card (Stripe test mode) from My Orders
-- Sellers add products (with photo upload), advertise or delete them, and see who bought
-- Admins verify or remove sellers and buyers, and review reported products
-- Email and password accounts with Buyer or Seller roles; pages are guarded by role
+Sign in with any of these accounts to see each role (they come from the backend's seed, `npm run seed`):
+
+| Role | Email | Password | What you will see |
+| ---- | ----- | -------- | ----------------- |
+| Buyer | `buyer.demo@example.com` | `Demo@12345` | Cart, placing orders, paying from My orders |
+| Seller | `seller.demo@example.com` | `Demo@12345` | Add and advertise products, see who ordered |
+| Admin | `admin.demo@example.com` | `Demo@12345` | Verify or remove sellers and buyers, reported listings |
+
+To try a payment, use the Stripe test card `4242 4242 4242 4242` with any future date and CVC.
 
 ## 📸 Screenshots
+
+### Storefront
 
 | Home | Listings with filters |
 | ---- | --------------------- |
@@ -28,23 +28,31 @@ API: [blackcats-backend](https://github.com/MuntasirAbid/blackcats-backend)
 | ------------ | ---------------- |
 | ![Product page](docs/readme/03-product-details.jpg) | ![Placing an order](docs/readme/04-order-modal.jpg) |
 
-| Cart grouped by seller | Log in |
-| ---------------------- | ------ |
-| ![Cart grouped by seller](docs/readme/05-cart.jpg) | ![Log in](docs/readme/06-login.jpg) |
+### Accounts
 
-| Buyer: my orders | Seller: add a product |
-| ---------------- | --------------------- |
-| ![Buyer: my orders](docs/readme/10-buyer-my-orders.jpg) | ![Seller: add a product](docs/readme/11-seller-add-product.jpg) |
+| Log in | Sign up |
+| ------ | ------- |
+| ![Log in](docs/readme/06-login.jpg) | ![Sign up](docs/readme/07-register.jpg) |
 
-| Seller: my products | Seller: my buyers |
-| ------------------- | ----------------- |
-| ![Seller: my products](docs/readme/12-seller-my-products.jpg) | ![Seller: my buyers](docs/readme/13-seller-my-buyers.jpg) |
+### Buyer
 
-| Admin: all sellers | Admin: reported items |
-| ------------------ | --------------------- |
-| ![Admin: all sellers](docs/readme/14-admin-all-sellers.jpg) | ![Admin: reported items](docs/readme/16-admin-reported-items.jpg) |
+| Cart, grouped by seller | My orders |
+| ----------------------- | --------- |
+| ![Cart, grouped by seller](docs/readme/05-cart.jpg) | ![My orders](docs/readme/10-buyer-my-orders.jpg) |
 
-On phones:
+### Seller
+
+| Add a product | My products | My buyers |
+| ------------- | ----------- | --------- |
+| ![Add a product](docs/readme/11-seller-add-product.jpg) | ![My products](docs/readme/12-seller-my-products.jpg) | ![My buyers](docs/readme/13-seller-my-buyers.jpg) |
+
+### Admin
+
+| All sellers | All buyers | Reported items |
+| ----------- | ---------- | -------------- |
+| ![All sellers](docs/readme/14-admin-all-sellers.jpg) | ![All buyers](docs/readme/15-admin-all-buyers.jpg) | ![Reported items](docs/readme/16-admin-reported-items.jpg) |
+
+### On phones
 
 | Home | Product | Cart | My orders |
 | ---- | ------- | ---- | --------- |
@@ -52,7 +60,32 @@ On phones:
 
 These show the top of each page. All 17 full pages, at desktop and phone size, are in [`docs/screenshots`](docs/screenshots).
 
-## Run it
+## 🚀 Features
+
+### Everyone
+- Home page with a two-slide hero, shop by category and featured listings
+- Search and filter listings by category, price, location and verified sellers, with sorting and paging
+- Product page with seller details, a verified-seller badge and more from the same seller
+- Email and password accounts (Buyer or Seller) with JWT login, and pages guarded by role
+- FAQ and a contact form
+- Responsive from phones to wide monitors, with motion that respects reduced-motion settings
+
+### Buyer
+- Cart kept in the browser and grouped by seller
+- Place an order with a meeting place and phone number, one order per product
+- Pay for orders by card (Stripe test mode) from My orders
+- Report a listing
+
+### Seller
+- Add products with photo upload
+- Advertise a listing on the home page, or delete it
+- See each buyer's phone number and meeting place
+
+### Admin
+- Verify or remove sellers, and remove buyers
+- Review reported listings and delete them
+
+## ⚡ Getting started
 
 Needs Node 18+ and the API running (see the backend README).
 
@@ -69,28 +102,10 @@ npm start
 | `REACT_APP_IMG` | imgbb key for photo uploads |
 | `REACT_APP_EMAILJS_*` | EmailJS ids for the contact form |
 
-Photo uploads, card payments and the contact form each need their own key and
-are simply unavailable without it. Everything else works without them.
+Photo uploads, card payments and the contact form each need their own key and are simply unavailable without it. Everything else works without them.
 
 `npm test` runs the unit tests and `npm run build` makes a production build.
 
-## Deploy on Vercel
+## ☁️ Deploy on Vercel
 
-Import the repo in Vercel (it detects Create React App) and add the variables
-above under Environment Variables. `vercel.json` makes direct links such as
-`/dashboard/my-orders` work after a reload. The variables are baked in at build
-time, so redeploy after changing one. Set the API's `CLIENT_URL` to the
-deployed site's address so the browser is allowed to call it.
-
-## Demo accounts
-
-After running `npm run seed` in the backend:
-
-| Role | Email | Password |
-| ---- | ----- | -------- |
-| Admin | `admin.demo@example.com` | `Demo@12345` |
-| Seller | `seller.demo@example.com` | `Demo@12345` |
-| Buyer | `buyer.demo@example.com` | `Demo@12345` |
-
-To try a payment, use the Stripe test card `4242 4242 4242 4242` with any
-future date and CVC.
+Import the repo in Vercel (it detects Create React App) and add the variables above under Environment Variables. `vercel.json` makes direct links such as `/dashboard/my-orders` work after a reload. The variables are baked in at build time, so redeploy after changing one. Set the API's `CLIENT_URL` to the deployed site's address so the browser is allowed to call it.
