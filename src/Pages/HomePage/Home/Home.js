@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../../api/client';
 import { categoryImage } from '../../../Components/categoryImages';
 import ProductCard from '../../../Components/ProductCard';
 import hero from '../../../assets/design/hero.jpg';
+import hero2 from '../../../assets/design/login.jpg';
 
 const benefits = [
     { title: 'Verified sellers', text: 'Look for the green check mark', icon: <><path d="M12 3l7.5 2.8v5.4c0 4.6-3 8-7.5 9.8-4.5-1.8-7.5-5.2-7.5-9.8V5.8z" /><path d="M8.8 11.8l2.3 2.3 4.2-4.5" /></> },
@@ -24,9 +25,9 @@ const selling = [
     ['Reach more buyers', 'Advertise a listing from My products.'],
 ];
 
-const Steps = ({ title, steps }) => (
-    <div className="min-w-0 flex-[1_1_380px]">
-        <h2 className="mb-7 text-2xl leading-tight">{title}</h2>
+const Steps = ({ id, title, steps }) => (
+    <div className="rv min-w-0 flex-[1_1_380px]">
+        <h2 id={id} className="mb-7 text-2xl leading-tight">{title}</h2>
         <ol className="m-0 flex list-none flex-col gap-5 p-0">
             {steps.map(([name, text], index) => (
                 <li key={name} className="flex gap-4">
@@ -37,6 +38,99 @@ const Steps = ({ title, steps }) => (
         </ol>
     </div>
 );
+
+const slides = [
+    {
+        title: 'Buy and sell with people across the country',
+        text: 'Find what you need for less, or list something you no longer use.',
+        primary: { to: '/listings', label: 'Browse listings' },
+        secondary: { to: '/register', label: 'Sell an item' },
+    },
+    {
+        title: 'Give your things a new home',
+        text: 'Add a photo and a price, and buyers can order it from you.',
+        primary: { to: '/register', label: 'Sell an item' },
+        secondary: { href: '#selling', label: 'How selling works' },
+    },
+];
+
+const arrow = (flip) => (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}><path d="M6 3l5 5-5 5" /></svg>
+);
+const controlButton = 'grid h-11 w-11 cursor-pointer place-items-center border-0 bg-transparent p-0 text-white';
+
+// Two slides that change by themselves. They pause on hover, with the pause button,
+// and for people who ask for reduced motion.
+const Hero = () => {
+    const [slide, setSlide] = useState(0);
+    const [paused, setPaused] = useState(false);
+    const held = useRef(false);
+    const stopped = useRef(false);
+    const timer = useRef();
+
+    const start = useCallback(() => {
+        clearInterval(timer.current);
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        timer.current = setInterval(() => {
+            if (!held.current && !stopped.current && !reduced.matches) setSlide((current) => 1 - current);
+        }, 6500);
+    }, []);
+
+    useEffect(() => {
+        start();
+        return () => clearInterval(timer.current);
+    }, [start]);
+
+    const show = (index) => () => { setSlide(index); start(); };
+
+    return (
+        <section
+            className="hero relative overflow-hidden text-white"
+            aria-roledescription="carousel"
+            aria-label="Welcome to Black Cats"
+            onMouseEnter={() => { held.current = true; }}
+            onMouseLeave={() => { held.current = false; }}
+            style={{ '--hero': `url(${hero})`, '--hero2': `url(${hero2})` }}
+        >
+            <div className={`bg s1 absolute inset-0 ${slide === 0 ? 'zm' : ''}`} style={{ opacity: slide === 0 ? 1 : 0 }} />
+            <div className={`bg s2 absolute inset-0 ${slide === 1 ? 'zm' : ''}`} style={{ opacity: slide === 1 ? 1 : 0 }} />
+            <div className="page relative grid">
+                {slides.map((item, index) => {
+                    const active = slide === index;
+                    const Heading = index === 0 ? 'h1' : 'h2';
+                    return (
+                        <div
+                            key={item.title}
+                            className="hi tx box-border flex flex-col items-start justify-center gap-[18px] py-12"
+                            style={{ gridArea: '1 / 1', opacity: active ? 1 : 0, visibility: active ? 'visible' : 'hidden', transform: active ? 'none' : `translateX(${index === 0 ? -28 : 28}px)` }}
+                        >
+                            <Heading className="m-0 max-w-[11em] text-[clamp(36px,3.9vw,54px)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">{item.title}</Heading>
+                            <p className="m-0 max-w-[24em] text-[19px] text-[#DCE8E0] [text-wrap:balance]">{item.text}</p>
+                            <div className="mt-2 flex flex-wrap gap-3">
+                                <Link to={item.primary.to} className="btn btn-light">{item.primary.label}</Link>
+                                {item.secondary.to
+                                    ? <Link to={item.secondary.to} className="btn border border-white bg-transparent !text-white">{item.secondary.label}</Link>
+                                    : <a href={item.secondary.href} className="btn border border-white bg-transparent !text-white">{item.secondary.label}</a>}
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+            <div className="hn absolute bottom-[18px] flex items-center gap-0.5" style={{ right: 'max(20px, calc(50% - 620px))' }}>
+                <button type="button" aria-label="Previous slide" onClick={show(1 - slide)} className={controlButton}>{arrow(true)}</button>
+                {slides.map((item, index) => (
+                    <button key={item.title} type="button" aria-label={`Slide ${index + 1}`} aria-current={slide === index} onClick={show(index)} className={controlButton}>
+                        <span className="dt block h-2 rounded bg-white" style={{ width: slide === index ? 24 : 8, opacity: slide === index ? 1 : 0.6 }} />
+                    </button>
+                ))}
+                <button type="button" aria-label="Next slide" onClick={show(1 - slide)} className={controlButton}>{arrow(false)}</button>
+                <button type="button" aria-label={paused ? 'Play slides' : 'Pause slides'} onClick={() => { stopped.current = !paused; setPaused(!paused); }} className={controlButton}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paused ? 'M5 3l8 5-8 5z' : 'M5.5 3.5v9M10.5 3.5v9'} /></svg>
+                </button>
+            </div>
+        </section>
+    );
+};
 
 const Home = () => {
     const { data: categories = [] } = useQuery({
@@ -51,18 +145,7 @@ const Home = () => {
 
     return (
         <main>
-            <section className="hero text-white" style={{ '--hero': `url(${hero})` }}>
-                <div className="hero-in page flex flex-col items-start justify-center gap-[18px] py-12">
-                    <h1 className="m-0 max-w-[11em] text-[clamp(36px,3.9vw,54px)] font-semibold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
-                        Buy and sell with people across the country
-                    </h1>
-                    <p className="m-0 max-w-[24em] text-[19px] text-[#DCE8E0] [text-wrap:balance]">Find what you need for less, or list something you no longer use.</p>
-                    <div className="mt-2 flex flex-wrap gap-3">
-                        <Link to="/listings" className="btn btn-light">Browse listings</Link>
-                        <Link to="/register" className="btn border border-white bg-transparent !text-white">Sell an item</Link>
-                    </div>
-                </div>
-            </section>
+            <Hero />
 
             <section aria-label="Why use Black Cats" className="border-b border-line">
                 <div className="page flex flex-wrap gap-x-8 gap-y-[18px] py-[26px]">
@@ -79,7 +162,7 @@ const Home = () => {
 
             <section className="page pt-[52px]">
                 <h2 className="mb-6 text-2xl leading-tight">Shop by category</h2>
-                <div className="pg" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '26px 20px' }}>
+                <div className="pg rv" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '26px 20px' }}>
                     {categories.map((category) => (
                         <Link key={category._id} to={`/listings?category=${encodeURIComponent(category.name)}`} className="flex flex-col gap-2.5 text-ink no-underline hover:text-ink">
                             <img src={categoryImage(category)} alt="" className="block aspect-[2/1] w-full rounded-[10px] object-cover" />
@@ -110,7 +193,7 @@ const Home = () => {
             <section className="mt-[72px] bg-mist">
                 <div className="page flex flex-wrap gap-x-[72px] gap-y-12 pb-16 pt-[60px]">
                     <Steps title="How buying works" steps={buying} />
-                    <Steps title="How selling works" steps={selling} />
+                    <Steps id="selling" title="How selling works" steps={selling} />
                 </div>
             </section>
         </main>

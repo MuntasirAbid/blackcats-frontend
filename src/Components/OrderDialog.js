@@ -46,8 +46,8 @@ const OrderDialog = ({ items, quantityEditable = false, onClose, onPlaced }) => 
     };
 
     return (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[rgba(4,18,13,.72)] px-5 pb-10 pt-[110px] max-sm:px-3 max-sm:pt-5">
-            <div role="dialog" aria-modal="true" aria-labelledby="order-title" className="mx-auto box-border max-w-[640px] rounded-[10px] bg-white p-[clamp(24px,4vw,40px)]">
+        <div className="dl fixed inset-0 z-50 overflow-y-auto bg-[rgba(4,18,13,.72)] px-5 pb-10 pt-[110px] max-sm:px-3 max-sm:pt-5">
+            <div role="dialog" aria-modal="true" aria-labelledby="order-title" className="pop mx-auto box-border max-w-[640px] rounded-[10px] bg-white p-[clamp(24px,4vw,40px)]">
                 {placed ? (
                     <div className="flex flex-col items-start gap-[18px]">
                         <h2 id="order-title" className="text-[34px]">{single ? 'Order placed' : 'Orders placed'}</h2>

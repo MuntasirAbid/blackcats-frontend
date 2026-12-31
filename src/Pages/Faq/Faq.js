@@ -24,7 +24,7 @@ const Faq = () => (
                 <details key={question} open={index === 0} className="group border-t border-rule">
                     <summary className="flex cursor-pointer list-none justify-between gap-6 py-5 text-lg font-semibold leading-[1.4] tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
                         {question}
-                        <span className="mt-[3px] flex-none text-brand transition-transform group-open:rotate-180"><ChevronIcon /></span>
+                        <span className="mt-[3px] flex-none text-brand transition-transform duration-[250ms] group-open:rotate-180"><ChevronIcon /></span>
                     </summary>
                     <p className="m-0 max-w-[36em] pb-6 pr-11">{answer}</p>
                 </details>

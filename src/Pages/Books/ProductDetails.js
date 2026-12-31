@@ -19,6 +19,7 @@ const ProductDetails = () => {
     const location = useLocation();
     const [ordering, setOrdering] = useState(false);
     const [inCart, setInCart] = useState(() => getCart().some((item) => item._id === product._id));
+    const [justAdded, setJustAdded] = useState(false);
 
     const { data: more = [] } = useQuery({
         queryKey: ['more-from-seller', product.seller],
@@ -37,6 +38,7 @@ const ProductDetails = () => {
     const handleAdd = () => {
         addToCart(product);
         setInCart(true);
+        setJustAdded(true);
         toast.success('Added to your cart');
     };
 
@@ -96,7 +98,7 @@ const ProductDetails = () => {
                         {canBuy ? (
                             <div className="flex flex-col gap-3">
                                 <button type="button" onClick={handleBuy} className="btn btn-primary">Buy now</button>
-                                <button type="button" onClick={handleAdd} disabled={inCart} className="btn btn-outline">
+                                <button type="button" onClick={handleAdd} disabled={inCart} className={`btn btn-outline ${justAdded ? 'bump' : ''}`}>
                                     {inCart ? 'In your cart' : 'Add to cart'}
                                 </button>
                             </div>
