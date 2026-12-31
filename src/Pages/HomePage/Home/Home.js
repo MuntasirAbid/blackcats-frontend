@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useCategories } from '../../../api/useCategories';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../../api/client';
 import { categoryImage } from '../../../Components/categoryImages';
@@ -133,11 +134,7 @@ const Hero = () => {
 };
 
 const Home = () => {
-    const { data: categories = [] } = useQuery({
-        queryKey: ['categories'],
-        queryFn: () => api('/categories').then((res) => res.data),
-        staleTime: 5 * 60 * 1000,
-    });
+    const { data: categories = [] } = useCategories();
     const { data: featured = [] } = useQuery({
         queryKey: ['featured'],
         queryFn: () => api('/products', { params: { advertised: true, size: 8 } }).then((res) => res.data),
@@ -164,12 +161,14 @@ const Home = () => {
                 <h2 className="mb-6 text-2xl leading-tight">Shop by category</h2>
                 <div className="pg rv" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '26px 20px' }}>
                     {categories.map((category) => (
-                        <Link key={category._id} to={`/listings?category=${encodeURIComponent(category.name)}`} className="flex flex-col gap-2.5 text-ink no-underline hover:text-ink">
-                            <img src={categoryImage(category)} alt="" className="block aspect-[2/1] w-full rounded-[10px] object-cover" />
+                        <Link key={category._id} to={`/listings?category=${encodeURIComponent(category.name)}`} className="card flex flex-col gap-2.5 text-ink no-underline hover:text-ink">
+                            <span className="block overflow-hidden rounded-[10px]">
+                                <img src={categoryImage(category)} alt="" className="block aspect-[2/1] w-full object-cover" />
+                            </span>
                             <span className="nm font-medium leading-snug">{category.name}</span>
                         </Link>
                     ))}
-                    <Link to="/listings" className="flex flex-col gap-2.5 text-ink no-underline hover:text-ink">
+                    <Link to="/listings" className="card flex flex-col gap-2.5 text-ink no-underline hover:text-ink">
                         <span className="grid aspect-[2/1] w-full place-items-center rounded-[10px] bg-mist">
                             <svg width="32" height="32" viewBox="0 0 32 32" fill="#0A6B4B" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2" /><rect x="18" y="3" width="11" height="11" rx="2" /><rect x="3" y="18" width="11" height="11" rx="2" /><rect x="18" y="18" width="11" height="11" rx="2" /></svg>
                         </span>

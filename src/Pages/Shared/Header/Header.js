@@ -1,8 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useCategories } from '../../../api/useCategories';
 import { AuthContext } from '../../../Contexts/AuthProvider';
-import { api } from '../../../api/client';
 import { getCart } from '../../../utilities/cart';
 import { CartIcon, SearchIcon, UserIcon } from '../../../Components/Icons';
 import logo from '../../../assets/design/logo.png';
@@ -26,11 +25,7 @@ const Header = () => {
   const [cartCount, setCartCount] = useState(0);
   const [category, setCategory] = useState('');
   const [search, setSearch] = useState('');
-  const { data: categories = [] } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => api('/categories').then((res) => res.data),
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: categories = [] } = useCategories();
 
   // Keep the cart badge in step when items are added or removed on any page.
   useEffect(() => {
@@ -111,7 +106,7 @@ const Header = () => {
       </div>
 
       <div className="border-y border-line">
-        <nav aria-label="Categories" className="page flex gap-[26px] overflow-x-auto text-[15px]">
+        <nav aria-label="Categories" className="page flex min-h-[46px] gap-[26px] overflow-x-auto text-[15px]">
           {categories.map((item) => (
             <NavLink
               key={item._id}

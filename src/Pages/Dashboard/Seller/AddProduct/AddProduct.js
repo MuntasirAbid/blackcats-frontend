@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useCategories } from '../../../../api/useCategories';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../../../api/client';
@@ -12,10 +12,7 @@ const group = 'flex min-w-0 flex-col gap-1.5';
 
 const AddProduct = () => {
     const navigate = useNavigate()
-    const { data: categories = [] } = useQuery({
-        queryKey: ['categories'],
-        queryFn: () => api('/categories').then(res => res.data)
-    })
+    const { data: categories = [] } = useCategories();
     const [loading, setLoading] = useState(false)
     const [preview, setPreview] = useState('')
 

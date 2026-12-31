@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useCategories } from '../../api/useCategories';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api/client';
 import ProductCard from '../../Components/ProductCard';
@@ -31,11 +32,7 @@ const Listings = () => {
         setParams(next);
     };
 
-    const { data: categories = [] } = useQuery({
-        queryKey: ['categories'],
-        queryFn: () => api('/categories').then((res) => res.data),
-        staleTime: 5 * 60 * 1000,
-    });
+    const { data: categories = [] } = useCategories();
     const { data: places = [] } = useQuery({
         queryKey: ['locations'],
         queryFn: () => api('/products/locations').then((res) => res.data),
